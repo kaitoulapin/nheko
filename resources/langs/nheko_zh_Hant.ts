@@ -2905,6 +2905,21 @@ Example: https://yourserver.example.com:8787</source>
 <context>
     <name>RoomList</name>
     <message>
+        <location filename="../qml/RoomList.qml" line="250"/>
+        <source>Rooms</source>
+        <translation>聊天室</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomList.qml" line="284"/>
+        <source>Search rooms</source>
+        <translation>搜尋聊天室</translation>
+    </message>
+    <message>
+        <location filename="../qml/RoomList.qml" line="134"/>
+        <source>Account menu</source>
+        <translation>帳號選單</translation>
+    </message>
+    <message>
         <location filename="../qml/RoomList.qml" line="+49"/>
         <source>Start a new chat</source>
         <translation type="unfinished"></translation>

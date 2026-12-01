@@ -5,22 +5,54 @@
 import "./emoji"
 import "./voip"
 import "./ui"
-import QtQuick 2.12
-import QtQuick.Controls 2.3
-import QtQuick.Layouts 1.2
-import QtQuick.Window 2.13
-import im.nheko 1.0
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Window
+import im.nheko
 
 Rectangle {
     id: inputBar
 
-    property bool showAllButtons: width > 450 || (messageInput.length == 0 && !messageInput.inputMethodComposing)
+    readonly property int horizontalMargin: width < 520 ? Nheko.paddingMedium : Nheko.paddingLarge + Nheko.paddingSmall
+    readonly property int lowerMargin: width < 520 ? Nheko.paddingMedium : Nheko.paddingLarge
     readonly property string text: messageInput.text
 
     Layout.fillWidth: true
-    Layout.minimumHeight: 40
-    Layout.preferredHeight: row.implicitHeight
-    color: palette.window
+    Layout.preferredHeight: (row.visible ? row.implicitHeight + 2 * Nheko.paddingMedium : permissionNote.implicitHeight) + Nheko.paddingMedium + lowerMargin
+    color: palette.base
+
+    component ComposerButton: AbstractButton {
+        id: action
+
+        required property string image
+
+        implicitWidth: 30
+        implicitHeight: 32
+        focusPolicy: Qt.TabFocus
+        hoverEnabled: true
+        Accessible.name: ToolTip.text
+        ToolTip.visible: hovered
+        ToolTip.delay: Nheko.tooltipDelay
+
+        background: Rectangle {
+            radius: 7
+            color: action.down || action.hovered ? Nheko.theme.selection : "transparent"
+            border.color: inputBar.palette.highlight
+            border.width: action.visualFocus ? 1 : 0
+        }
+        contentItem: Item {
+            Image {
+                anchors.centerIn: parent
+                sourceSize.width: 19
+                sourceSize.height: 19
+                source: "image://colorimage/" + action.image + "?" + (action.hovered ? Nheko.theme.onSelection : Nheko.theme.mutedText)
+            }
+        }
+        HoverHandler {
+            cursorShape: Qt.PointingHandCursor
+        }
+    }
 
     Component {
         id: placeCallDialog
@@ -34,70 +66,35 @@ Rectangle {
         ScreenShare {
         }
     }
-    RowLayout {
-        id: row
+    Rectangle {
+        id: frame
 
         anchors.fill: parent
-        spacing: 0
+        anchors.leftMargin: inputBar.horizontalMargin
+        anchors.rightMargin: inputBar.horizontalMargin
+        anchors.topMargin: Nheko.paddingMedium
+        anchors.bottomMargin: inputBar.lowerMargin
+        color: palette.base
+        border.color: messageInput.activeFocus ? Qt.tint(Nheko.theme.separator, Qt.rgba(palette.highlight.r, palette.highlight.g, palette.highlight.b, 0.24)) : Nheko.theme.separator
+        radius: 14
+        visible: row.visible
+    }
+    GridLayout {
+        id: row
+
+        anchors.fill: frame
+        anchors.margins: Nheko.paddingMedium
+        columnSpacing: 2
+        rowSpacing: Nheko.paddingSmall
         visible: room ? room.permissions.canSend(room.isEncrypted ? MtxEvent.Encrypted :  MtxEvent.TextMessage) : false
 
-        ImageButton {
-            Layout.alignment: Qt.AlignBottom
-            Layout.margins: 8
-            ToolTip.text: CallManager.isOnCall ? qsTr("Hang up") : (CallManager.isOnCallOnOtherDevice ? qsTr("Already on a call") : qsTr("Place a call"))
-            ToolTip.visible: hovered
-            Layout.preferredHeight: 22
-            hoverEnabled: true
-            image: CallManager.isOnCall ? ":/icons/icons/ui/end-call.svg" : ":/icons/icons/ui/place-call.svg"
-            opacity: (CallManager.haveCallInvite || CallManager.isOnCallOnOtherDevice) ? 0.3 : 1
-            visible: CallManager.callsSupported && showAllButtons
-            Layout.preferredWidth: 22
-
-            onClicked: {
-                if (room) {
-                    if (CallManager.haveCallInvite) {
-                        return;
-                    } else if (CallManager.isOnCall) {
-                        CallManager.hangUp();
-                    } else if (CallManager.isOnCallOnOtherDevice) {
-                        return;
-                    } else {
-                        var dialog = placeCallDialog.createObject(timelineRoot);
-                        dialog.open();
-                        timelineRoot.destroyOnClose(dialog);
-                    }
-                }
-            }
-        }
-        ImageButton {
-            Layout.alignment: Qt.AlignBottom
-            Layout.margins: 8
-            ToolTip.text: qsTr("Send a file")
-            ToolTip.visible: hovered
-            Layout.preferredHeight: 22
-            hoverEnabled: true
-            image: ":/icons/icons/ui/attach.svg"
-            visible: showAllButtons
-            Layout.preferredWidth: 22
-
-            onClicked: room.input.openFileSelection()
-
-            Rectangle {
-                anchors.fill: parent
-                color: palette.window
-                visible: room && room.input.uploading
-
-                Spinner {
-                    anchors.centerIn: parent
-                    height: parent.height / 2
-                    running: parent.visible
-                }
-            }
-        }
         ScrollView {
             id: textInput
 
-            Layout.alignment: Qt.AlignVCenter
+            Layout.row: 0
+            Layout.column: 0
+            Layout.columnSpan: 6
+            Layout.minimumWidth: 0
             Layout.fillWidth: true
             Layout.maximumHeight: Window.height / 4
             Layout.minimumHeight: fontMetrics.lineSpacing
@@ -135,15 +132,15 @@ Rectangle {
                 }
 
                 background: null
-                bottomPadding: 8
+                bottomPadding: 2
                 color: palette.text
                 focus: true
-                leftPadding: inputBar.showAllButtons ? 0 : 8
+                leftPadding: Nheko.paddingMedium
                 padding: 0
                 placeholderText: qsTr("Write a message...")
-                placeholderTextColor: palette.buttonText
+                placeholderTextColor: Nheko.theme.mutedText
                 selectByMouse: true
-                topPadding: 8
+                topPadding: Nheko.paddingSmall
                 verticalAlignment: TextEdit.AlignVCenter
                 width: textInput.width
                 wrapMode: TextEdit.Wrap
@@ -408,41 +405,34 @@ Rectangle {
                 }
             }
         }
-        ImageButton {
-            id: stickerButton
+        ComposerButton {
+            Layout.column: 0
+            Layout.row: 1
+            ToolTip.text: qsTr("Send a file")
+            image: ":/icons/icons/ui/attach.svg"
 
-            Layout.alignment: Qt.AlignRight | Qt.AlignBottom
-            Layout.margins: 8
-            ToolTip.text: qsTr("Stickers")
-            ToolTip.visible: hovered
-            Layout.preferredHeight: 22
-            hoverEnabled: true
-            image: ":/icons/icons/ui/sticky-note-solid.svg"
-            visible: showAllButtons
-            Layout.preferredWidth: 22
+            onClicked: room.input.openFileSelection()
 
-            onClicked: stickerPopup.visible ? stickerPopup.close() : stickerPopup.show(stickerButton, room.roomId, function (row) {
-                    room.input.sticker(row);
-                    TimelineManager.focusMessageInput();
-                })
+            Rectangle {
+                anchors.fill: parent
+                color: inputBar.color
+                radius: 6
+                visible: room && room.input.uploading
 
-            StickerPicker {
-                id: stickerPopup
-
-                emoji: false
+                Spinner {
+                    anchors.centerIn: parent
+                    height: parent.height / 2
+                    running: parent.visible
+                }
             }
         }
-        ImageButton {
+        ComposerButton {
             id: emojiButton
 
-            Layout.alignment: Qt.AlignRight | Qt.AlignBottom
-            Layout.margins: 8
+            Layout.column: 1
+            Layout.row: 1
             ToolTip.text: qsTr("Emoji")
-            ToolTip.visible: hovered
-            Layout.preferredHeight: 22
-            hoverEnabled: true
             image: ":/icons/icons/ui/smile.svg"
-            Layout.preferredWidth: 22
 
             onClicked: emojiPopup.visible ? emojiPopup.close() : emojiPopup.show(emojiButton, room.roomId, function (plaintext, markdown) {
                     messageInput.insert(messageInput.cursorPosition, markdown);
@@ -455,26 +445,111 @@ Rectangle {
                 emoji: true
             }
         }
-        ImageButton {
-            Layout.alignment: Qt.AlignRight | Qt.AlignBottom
-            Layout.margins: 8
-            Layout.rightMargin: 8
-            ToolTip.text: qsTr("Send")
-            ToolTip.visible: hovered
-            Layout.preferredHeight: 22
-            hoverEnabled: true
-            image: ":/icons/icons/ui/send.svg"
-            Layout.preferredWidth: 22
+        ComposerButton {
+            id: stickerButton
+
+            Layout.column: 2
+            Layout.row: 1
+            ToolTip.text: qsTr("Stickers")
+            image: ":/icons/icons/ui/sticky-note-solid.svg"
+
+            onClicked: stickerPopup.visible ? stickerPopup.close() : stickerPopup.show(stickerButton, room.roomId, function (row) {
+                    room.input.sticker(row);
+                    TimelineManager.focusMessageInput();
+                })
+
+            StickerPicker {
+                id: stickerPopup
+
+                emoji: false
+            }
+        }
+        ComposerButton {
+            Layout.column: 3
+            Layout.row: 1
+            ToolTip.text: CallManager.isOnCall ? qsTr("Hang up") : (CallManager.isOnCallOnOtherDevice ? qsTr("Already on a call") : qsTr("Place a call"))
+            image: CallManager.isOnCall ? ":/icons/icons/ui/end-call.svg" : ":/icons/icons/ui/place-call.svg"
+            opacity: (CallManager.haveCallInvite || CallManager.isOnCallOnOtherDevice) ? 0.3 : 1
+            visible: CallManager.callsSupported
 
             onClicked: {
-                room.input.send();
+                if (room) {
+                    if (CallManager.haveCallInvite) {
+                        return;
+                    } else if (CallManager.isOnCall) {
+                        CallManager.hangUp();
+                    } else if (CallManager.isOnCallOnOtherDevice) {
+                        return;
+                    } else {
+                        var dialog = placeCallDialog.createObject(timelineRoot);
+                        dialog.open();
+                        timelineRoot.destroyOnClose(dialog);
+                    }
+                }
             }
+        }
+        Item {
+            Layout.row: 1
+            Layout.column: 4
+            Layout.fillWidth: true
+        }
+        AbstractButton {
+            id: sendButton
+
+            Layout.row: 1
+            Layout.column: 5
+            implicitHeight: Math.max(32, sendContent.implicitHeight + Nheko.paddingMedium)
+            implicitWidth: sendContent.implicitWidth + (inputBar.width < 340 ? 16 : 24)
+            focusPolicy: Qt.TabFocus
+            hoverEnabled: true
+            text: qsTr("Send")
+            Accessible.name: text
+            ToolTip.text: text
+            ToolTip.visible: hovered
+            ToolTip.delay: Nheko.tooltipDelay
+
+            background: Rectangle {
+                radius: 8
+                color: sendButton.down ? Qt.darker(inputBar.palette.highlight, 1.16) : sendButton.hovered ? Qt.lighter(inputBar.palette.highlight, 1.08) : inputBar.palette.highlight
+                border.color: inputBar.palette.text
+                border.width: sendButton.visualFocus ? 2 : 0
+            }
+            contentItem: Item {
+                RowLayout {
+                    id: sendContent
+
+                    anchors.centerIn: parent
+                    spacing: 7
+
+                    Label {
+                        text: sendButton.text
+                        color: inputBar.palette.highlightedText
+                        font.weight: Font.DemiBold
+                        visible: inputBar.width >= 340
+                    }
+                    Image {
+                        source: "image://colorimage/:/icons/icons/ui/send.svg?" + inputBar.palette.highlightedText
+                        sourceSize.width: 16
+                        sourceSize.height: 16
+                    }
+                }
+            }
+            HoverHandler {
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            onClicked: room.input.send()
         }
     }
     Label {
+        id: permissionNote
+
         anchors.centerIn: parent
-        color: palette.placeholderText
+        width: parent.width - 2 * inputBar.horizontalMargin
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        color: Nheko.theme.mutedText
         text: qsTr("You don't have permission to send messages in this room")
-        visible: room ? (!room.permissions.canSend(MtxEvent.TextMessage)) : false
+        visible: !!room && !row.visible
     }
 }

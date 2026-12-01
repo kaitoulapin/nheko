@@ -24,6 +24,17 @@ Pane {
         obj.aboutToHide.connect(() => obj.destroy(1000));
     }
 
+    function openQuickSwitcher() {
+        var component = Qt.createComponent("qrc:/resources/qml/QuickSwitcher.qml");
+        if (component.status == Component.Ready) {
+            var quickSwitch = component.createObject(timelineRoot);
+            quickSwitch.open();
+            destroyOnClosed(quickSwitch);
+        } else {
+            console.error("Failed to create component: " + component.errorString());
+        }
+    }
+
     //Timer {
     //    onTriggered: gc()
     //    interval: 1000
@@ -109,16 +120,7 @@ Pane {
     Shortcut {
         sequence: "Ctrl+K"
 
-        onActivated: {
-            var component = Qt.createComponent("qrc:/resources/qml/QuickSwitcher.qml");
-            if (component.status == Component.Ready) {
-                var quickSwitch = component.createObject(timelineRoot);
-                quickSwitch.open();
-                destroyOnClosed(quickSwitch);
-            } else {
-                console.error("Failed to create component: " + component.errorString());
-            }
-        }
+        onActivated: timelineRoot.openQuickSwitcher()
     }
     Shortcut {
         // Add alternative shortcut, because sometimes Alt+A is stolen by the TextEdit

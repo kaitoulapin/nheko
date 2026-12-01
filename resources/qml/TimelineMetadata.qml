@@ -79,7 +79,7 @@ RowLayout {
         ToolTip.delay: Nheko.tooltipDelay
         ToolTip.text: Qt.formatDateTime(metadata.timestamp, Qt.DefaultLocaleLongDate)
         ToolTip.visible: ma.hovered
-        color: palette.inactive.text
+        color: Nheko.theme.mutedText
         font.pointSize: fontMetrics.font.pointSize * parent.scaling
         text: metadata.timestamp.toLocaleTimeString(Locale.ShortFormat)
 

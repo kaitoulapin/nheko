@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Window
 import im.nheko
@@ -28,27 +29,34 @@ Column {
     property bool dayChanged: previousMessageDay !== day
     property bool showLabel: dayChanged || timestamp - previousMessageTimestamp > oneHour
 
-    bottomPadding: Settings.bubbles ? (isSender && !showLabel ? 0 : 2) : 3
-    spacing: 8
-    topPadding: userName_.visible ? 4 : 0
+    bottomPadding: 3
+    spacing: Nheko.paddingLarge
+    topPadding: showLabel || userInfo.visible ? Nheko.paddingMedium + Nheko.paddingSmall : 0
     visible: (previousMessageUserId !== userId || showLabel || isStateEvent !== previousMessageIsStateEvent)
     width: parentWidth
 
-    Label {
-        id: dateBubble
-
-        anchors.horizontalCenter: parent ? parent.horizontalCenter : undefined
-        color: palette.text
-        height: Math.round(fontMetrics.height * 1.4)
-        horizontalAlignment: Text.AlignHCenter
-        text: room ? (dayChanged ? room.formatDateSeparator(timestamp) : room.formatLaterSeparator(previousMessageTimestamp, timestamp)) : ""
-        verticalAlignment: Text.AlignVCenter
+    RowLayout {
+        width: parent.width
+        spacing: Nheko.paddingMedium * 2
         visible: room && showLabel
-        width: contentWidth * 1.2
 
-        background: Rectangle {
-            color: palette.window
-            radius: parent.height / 2
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Nheko.theme.separator
+        }
+        Label {
+            Layout.maximumWidth: parent.width * 0.7
+            color: Nheko.theme.mutedText
+            elide: Text.ElideRight
+            font.pointSize: fontMetrics.font.pointSize * 0.9
+            font.weight: Font.Medium
+            text: room ? (dayChanged ? room.formatDateSeparator(timestamp) : room.formatLaterSeparator(previousMessageTimestamp, timestamp)) : ""
+        }
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Nheko.theme.separator
         }
     }
     Row {
@@ -56,7 +64,7 @@ Column {
 
         property int remainingWidth: chat.delegateMaxWidth - spacing - messageUserAvatar.width
 
-        height: userName_.height
+        height: Math.max(userNameButton.implicitHeight, Settings.smallAvatars ? messageUserAvatar.height : 0)
         spacing: 8
         visible: !isStateEvent && (!isSender || !Settings.bubbles)
 
@@ -111,6 +119,7 @@ Column {
             contentItem: Label {
                 id: userName_
 
+                font.weight: Font.DemiBold
                 color: TimelineManager.userColor(userId, palette.base)
                 text: TimelineManager.escapeEmoji(userNameTextMetrics.elidedText)
                 textFormat: Text.RichText
@@ -121,6 +130,7 @@ Column {
             TextMetrics {
                 id: userNameTextMetrics
 
+                font: userName_.font
                 elide: Text.ElideRight
                 elideWidth: userInfo.remainingWidth - Math.min(statusMsg.implicitWidth, userInfo.remainingWidth / 3)
                 text: userName

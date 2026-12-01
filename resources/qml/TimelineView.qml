@@ -25,7 +25,7 @@ Item {
 
     // focus message input on key press, but not on Ctrl-C and such.
     Keys.onPressed: event => {
-        if (event.text && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Return && !topBar.searchHasFocus) {
+        if (room && !room.isSpace && event.text && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Return && !topBar.searchHasFocus) {
             TimelineManager.focusMessageInput();
             if (event.modifiers != Qt.ControlModifier) {
                 room.input.setText(room.input.text + event.text);
@@ -45,12 +45,67 @@ Item {
 
         onActivated: Rooms.resetCurrentRoom()
     }
-    Label {
+    ColumnLayout {
         anchors.centerIn: parent
-        font.pointSize: 24
-        text: qsTr("No room open")
-        color: palette.text
+        width: Math.min(implicitWidth, Math.max(0, parent.width - 2 * Nheko.paddingMedium))
+        spacing: 12
         visible: !room && !TimelineManager.isInitialSync && (!roomPreview || !roomPreview.roomid)
+
+        Rectangle {
+            Layout.alignment: Qt.AlignHCenter
+            implicitHeight: 52
+            implicitWidth: 52
+            color: Nheko.theme.selection
+            radius: 16
+
+            Image {
+                anchors.centerIn: parent
+                source: "image://colorimage/:/icons/icons/ui/speech-bubbles.svg?" + Nheko.theme.onSelection
+                sourceSize.height: 27
+                sourceSize.width: 27
+            }
+        }
+        Label {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: true
+            color: palette.text
+            font.pointSize: fontMetrics.font.pointSize * 1.5
+            font.weight: Font.DemiBold
+            horizontalAlignment: Text.AlignHCenter
+            text: qsTr("No room open")
+            wrapMode: Text.WordWrap
+        }
+        Button {
+            id: findRoomButton
+
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Nheko.paddingSmall
+            leftPadding: 15
+            rightPadding: 15
+            topPadding: Nheko.paddingMedium
+            bottomPadding: Nheko.paddingMedium
+            text: qsTranslate("RoomList", "Search rooms")
+            hoverEnabled: true
+
+            contentItem: Label {
+                color: timelineView.palette.highlightedText
+                font.weight: Font.DemiBold
+                horizontalAlignment: Text.AlignHCenter
+                text: findRoomButton.text
+                verticalAlignment: Text.AlignVCenter
+            }
+            background: Rectangle {
+                color: findRoomButton.down ? Qt.darker(timelineView.palette.highlight, 1.16) : findRoomButton.hovered ? Qt.lighter(timelineView.palette.highlight, 1.08) : timelineView.palette.highlight
+                border.width: findRoomButton.visualFocus ? 2 : 0
+                border.color: timelineView.palette.text
+                radius: 8
+            }
+            HoverHandler {
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            onClicked: timelineRoot.openQuickSwitcher()
+        }
     }
     Spinner {
         anchors.centerIn: parent
@@ -141,12 +196,6 @@ Item {
         }
         ActiveCallBar {
             Layout.fillWidth: true
-            z: 3
-        }
-        Rectangle {
-            Layout.fillWidth: true
-            color: Nheko.theme.separator
-            implicitHeight: 1
             z: 3
         }
         UploadBox {

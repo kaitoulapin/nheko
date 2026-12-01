@@ -14,7 +14,7 @@ Item {
     id: chatRoot
 
     property int availableWidth: width
-    property int padding: Nheko.paddingMedium
+    readonly property int padding: width < 480 ? Nheko.paddingMedium + Nheko.paddingSmall : Nheko.paddingLarge + Nheko.paddingMedium
     property string searchString: ""
     property bool filterByNotifications: false
     property Room roommodel: room
@@ -63,7 +63,7 @@ Item {
         displayMarginEnd: height / 4
         model: (filteredTimeline.filterByThread || filteredTimeline.filterByContent || filteredTimeline.filterByNotifications) ? filteredTimeline : room
         //pixelAligned: true
-        spacing: 2
+        spacing: Nheko.paddingSmall
         verticalLayoutDirection: ListView.BottomToTop
 
         property int lastScrollPos: 0

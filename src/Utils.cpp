@@ -1215,9 +1215,9 @@ utils::generateContrastingHexColor(const QString &input, const QColor &backgroun
     // Adapted to make Nico blue
     auto userHue = static_cast<double>(hash - static_cast<uint32_t>(0x60'00'00'00)) /
                    std::numeric_limits<uint32_t>::max() * 360.;
-    // start with moderate saturation and lightness values.
-    auto sat       = 230.;
-    auto lightness = 125.;
+    // Keep names distinguishable without competing with the message body.
+    auto sat       = 112.;
+    auto lightness = backgroundLum > 0.4 ? 92. : 170.;
 
     // converting to a QColor makes the luminance calc easier.
     QColor inputColor = QColor::fromHsl(

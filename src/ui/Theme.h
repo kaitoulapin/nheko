@@ -13,7 +13,13 @@ class Theme final : public QPalette
     Q_GADGET
     QML_ANONYMOUS
 
-    Q_PROPERTY(QColor sidebarBackground READ sidebarBackground CONSTANT)
+    Q_PROPERTY(QColor sidebar READ sidebar CONSTANT)
+    Q_PROPERTY(QColor navigation READ navigation CONSTANT)
+    Q_PROPERTY(QColor onNavigation READ onNavigation CONSTANT)
+    Q_PROPERTY(QColor navigationActive READ navigationActive CONSTANT)
+    Q_PROPERTY(QColor selection READ selection CONSTANT)
+    Q_PROPERTY(QColor onSelection READ onSelection CONSTANT)
+    Q_PROPERTY(QColor mutedText READ mutedText CONSTANT)
     Q_PROPERTY(QColor alternateButton READ alternateButton CONSTANT)
     Q_PROPERTY(QColor separator READ separator CONSTANT)
     Q_PROPERTY(QColor red READ red CONSTANT)
@@ -27,7 +33,13 @@ public:
     explicit Theme(QStringView theme);
     static QPalette paletteFromTheme(QStringView theme);
 
-    QColor sidebarBackground() const { return sidebarBackground_; }
+    QColor sidebar() const { return sidebar_; }
+    QColor navigation() const { return navigation_; }
+    QColor onNavigation() const { return onNavigation_; }
+    QColor navigationActive() const { return navigationActive_; }
+    QColor selection() const { return selection_; }
+    QColor onSelection() const { return onSelection_; }
+    QColor mutedText() const { return mutedText_; }
     QColor alternateButton() const { return alternateButton_; }
     QColor separator() const { return separator_; }
     QColor red() const { return red_; }
@@ -38,5 +50,6 @@ public:
     QColor unavailable() const { return QColor(0xff, 0x99, 0x33); }
 
 private:
-    QColor sidebarBackground_, separator_, red_, green_, error_, orange_, alternateButton_;
+    QColor sidebar_, navigation_, onNavigation_, navigationActive_, selection_, onSelection_, mutedText_;
+    QColor separator_, red_, green_, error_, orange_, alternateButton_;
 };

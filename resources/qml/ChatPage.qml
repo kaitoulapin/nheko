@@ -51,7 +51,7 @@ Rectangle {
             Layout.fillHeight: true
             Layout.fillWidth: true
             pageIndex: 1
-            singlePageMode: communityListC.preferredWidth + roomListC.preferredWidth + timlineViewC.minimumWidth > width
+            singlePageMode: (communityListC.visible ? communityListC.preferredWidth : 0) + roomListC.preferredWidth + timlineViewC.minimumWidth > width
 
             Component.onCompleted: initializePageIndex()
             onSinglePageModeChanged: initializePageIndex()
@@ -66,7 +66,7 @@ Rectangle {
             AdaptiveLayoutElement {
                 id: communityListC
 
-                collapsedWidth: communitiesList.avatarSize + 2 * Nheko.paddingMedium
+                collapsedWidth: communitiesList.avatarSize + 4 * Nheko.paddingMedium
                 maximumWidth: communitiesList.avatarSize * 10 + 2 * Nheko.paddingMedium
                 minimumWidth: communitiesList.avatarSize * 4 + Nheko.paddingMedium * 2
                 preferredWidth: Settings.communityListWidth >= minimumWidth ? Settings.communityListWidth : collapsedWidth
@@ -92,7 +92,7 @@ Rectangle {
                 collapsedWidth: roomlist.avatarSize + 2 * Nheko.paddingMedium
                 maximumWidth: roomlist.avatarSize * 10 + Nheko.paddingSmall * 2
                 minimumWidth: roomlist.avatarSize * 4 + Nheko.paddingSmall * 2
-                preferredWidth: (Settings.roomListWidth == -1) ? (roomlist.avatarSize * 5 + Nheko.paddingSmall * 2) : (Settings.roomListWidth >= minimumWidth ? Settings.roomListWidth : collapsedWidth)
+                preferredWidth: (Settings.roomListWidth == -1) ? (roomlist.avatarSize * 7 + Nheko.paddingMedium * 2) : (Settings.roomListWidth >= minimumWidth ? Settings.roomListWidth : collapsedWidth)
 
                 RoomList {
                     id: roomlist

@@ -1436,14 +1436,15 @@ TimelineModel::formatDateSeparator(QDate date) const
 {
     auto now = QDateTime::currentDateTime();
 
-    QString fmt = QLocale::system().dateFormat(QLocale::LongFormat);
+    const auto locale = QLocale::system();
+    QString fmt       = locale.dateFormat(QLocale::LongFormat);
 
     if (now.date().year() == date.year()) {
         static QRegularExpression rx(QStringLiteral("[^a-zA-Z]*y+[^a-zA-Z]*"));
         fmt = fmt.remove(rx);
     }
 
-    return date.toString(fmt);
+    return locale.toString(date, fmt);
 }
 
 QString

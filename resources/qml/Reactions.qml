@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import QtQuick 2.6
-import QtQuick.Controls 2.2
-import im.nheko 1.0
+import QtQuick
+import QtQuick.Controls
+import im.nheko
 
 // This class is for showing Reactions in the timeline row, not for
 // adding new reactions via the emoji picker
@@ -13,12 +13,10 @@ Flow {
 
     property string eventId
 
-    // lower-contrast colors to avoid distracting from text & to enhance hover effect
-    property color gentleHighlight: Qt.hsla(palette.highlight.hslHue, palette.highlight.hslSaturation, palette.highlight.hslLightness, 0.8)
-    property color gentleText: Qt.hsla(palette.text.hslHue, palette.text.hslSaturation, palette.text.hslLightness, 0.6)
     property alias reactions: repeater.model
 
-    spacing: 4
+    spacing: Nheko.paddingSmall
+    topPadding: repeater.count ? Nheko.paddingSmall : 0
 
     Repeater {
         id: repeater
@@ -26,23 +24,23 @@ Flow {
         delegate: AbstractButton {
             id: reaction
 
+            readonly property bool selected: modelData.selfReactedEvent !== ''
+            readonly property color foreground: hovered ? palette.highlightedText : (selected ? Nheko.theme.onSelection : palette.text)
+
             ToolTip.delay: Nheko.tooltipDelay
             ToolTip.visible: hovered
             hoverEnabled: true
-            leftPadding: textMetrics.height / 2
-            rightPadding: textMetrics.height / 2
+            horizontalPadding: Nheko.paddingMedium
+            verticalPadding: 2
 
             background: Rectangle {
-                anchors.centerIn: parent
-                border.color: reaction.hovered ? palette.text : gentleText
+                border.color: reaction.visualFocus || reaction.selected ? palette.highlight : Nheko.theme.separator
                 border.width: 1
-                color: reaction.hovered ? palette.highlight : (modelData.selfReactedEvent !== '' ? gentleHighlight : palette.window)
-                implicitHeight: reaction.implicitHeight
-                implicitWidth: reaction.implicitWidth
+                color: reaction.hovered ? palette.highlight : (reaction.selected ? Nheko.theme.selection : palette.window)
                 radius: reaction.height / 2
             }
             contentItem: Row {
-                spacing: textMetrics.height / 4
+                spacing: Nheko.paddingSmall
 
                 TextMetrics {
                     id: textMetrics
@@ -56,7 +54,7 @@ Flow {
                     id: reactionText
 
                     anchors.baseline: reactionCounter.baseline
-                    color: (reaction.hovered || modelData.selfReactedEvent !== '') ? palette.highlightedText : palette.text
+                    color: reaction.foreground
                     font.family: Settings.emojiFont != "" ? Settings.emojiFont : undefined
                     textFormat: TextEdit.RichText
                     maximumLineCount: 1
@@ -72,7 +70,7 @@ Flow {
                     visible: !modelData.key.startsWith("mxc://")
                 }
                 Image {
-                    anchors.verticalCenter: divider.verticalCenter
+                    anchors.verticalCenter: parent.verticalCenter
                     fillMode: Image.PreserveAspectFit
                     height: textMetrics.height
                     mipmap: true
@@ -80,19 +78,13 @@ Flow {
                     visible: modelData.key.startsWith("mxc://")
                     width: textMetrics.height
                 }
-                Rectangle {
-                    id: divider
-
-                    color: reaction.hovered ? palette.text : gentleText
-                    height: Math.floor(reactionCounter.implicitHeight * 1.4)
-                    width: 1
-                }
                 Text {
                     id: reactionCounter
 
-                    anchors.verticalCenter: divider.verticalCenter
-                    color: (reaction.hovered || modelData.selfReactedEvent !== '') ? palette.highlightedText : palette.windowText
-                    font: reaction.font
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: reaction.foreground
+                    font.pointSize: fontMetrics.font.pointSize * 0.9
+                    font.weight: Font.DemiBold
                     text: modelData.count
                 }
             }

@@ -11,152 +11,60 @@ import QtQuick.Layouts
 import im.nheko
 
 Page {
-    //leftPadding: Nheko.paddingSmall
-    //rightPadding: Nheko.paddingSmall
-    property int avatarSize: Math.ceil(fontMetrics.lineSpacing * 2.3)
+    id: roomPage
+
+    property int avatarSize: Math.ceil(fontMetrics.lineSpacing * 2.2)
     property bool collapsed: false
+    readonly property int sideInset: Nheko.paddingMedium * 2
 
     background: Rectangle {
-        color: Nheko.theme.sidebarBackground
+        color: Nheko.theme.sidebar
     }
+
+    SystemPalette {
+        id: roomPalette
+    }
+
+    component SidebarButton: AbstractButton {
+        id: actionButton
+
+        required property string iconName
+        property bool accented: false
+
+        Layout.preferredHeight: Math.max(30, fontMetrics.lineSpacing * 1.65)
+        Layout.preferredWidth: Layout.preferredHeight
+        hoverEnabled: true
+        Accessible.name: text
+        ToolTip.delay: Nheko.tooltipDelay
+        ToolTip.text: text
+        ToolTip.visible: hovered
+
+        background: Rectangle {
+            color: actionButton.accented ? roomPalette.highlight : (actionButton.hovered ? Nheko.theme.selection : "transparent")
+            radius: 8
+            border.width: actionButton.visualFocus ? 2 : 0
+            border.color: Nheko.theme.onSelection
+        }
+        contentItem: Item {
+            Image {
+                anchors.centerIn: parent
+                width: Math.round(fontMetrics.lineSpacing * 1.05)
+                height: width
+                sourceSize.width: width
+                sourceSize.height: height
+                source: "image://colorimage/:/icons/icons/ui/" + actionButton.iconName + ".svg?" + (actionButton.accented ? roomPalette.highlightedText : Nheko.theme.mutedText)
+            }
+        }
+    }
+
     footer: ColumnLayout {
         spacing: 0
 
         Rectangle {
             Layout.fillWidth: true
-            color: Nheko.theme.separator
             Layout.preferredHeight: 1
+            color: Nheko.theme.separator
         }
-        Pane {
-            Layout.alignment: Qt.AlignBottom
-            Layout.fillWidth: true
-            Layout.minimumHeight: 40
-            horizontalPadding: Nheko.paddingMedium
-            verticalPadding: 0
-
-            background: Rectangle {
-                color: palette.window
-            }
-            contentItem: RowLayout {
-                id: buttonRow
-
-                ImageButton {
-                    id: startChatButton
-
-                    Layout.fillWidth: true
-                    Layout.margins: Nheko.paddingMedium
-                    ToolTip.delay: Nheko.tooltipDelay
-                    ToolTip.text: qsTr("Start a new chat")
-                    ToolTip.visible: hovered
-                    Layout.preferredHeight: 22
-                    Layout.preferredWidth: 22
-                    hoverEnabled: true
-                    image: ":/icons/icons/ui/add-square-button.svg"
-
-                    onClicked: roomJoinCreateMenu.popup(startChatButton)
-
-                    Menu {
-                        id: roomJoinCreateMenu
-
-                        MenuItem {
-                            text: qsTr("Join a room")
-
-                            onTriggered: Nheko.openJoinRoomDialog()
-                        }
-                        MenuItem {
-                            text: qsTr("Create a new room")
-
-                            onTriggered: {
-                                var createRoom = createRoomComponent.createObject(timelineRoot);
-                                createRoom.show();
-                                timelineRoot.destroyOnClose(createRoom);
-                            }
-                        }
-                        MenuItem {
-                            text: qsTr("Start a direct chat")
-
-                            onTriggered: {
-                                var createDirect = createDirectComponent.createObject(timelineRoot);
-                                createDirect.show();
-                                timelineRoot.destroyOnClose(createDirect);
-                            }
-                        }
-                        MenuItem {
-                            text: qsTr("Create a new community")
-
-                            onTriggered: {
-                                var createRoom = createRoomComponent.createObject(timelineRoot, {
-                                        "space": true
-                                    });
-                                createRoom.show();
-                                timelineRoot.destroyOnClose(createRoom);
-                            }
-                        }
-                    }
-                }
-                ImageButton {
-                    Layout.fillWidth: true
-                    Layout.margins: Nheko.paddingMedium
-                    ToolTip.delay: Nheko.tooltipDelay
-                    ToolTip.text: qsTr("Room directory")
-                    ToolTip.visible: hovered
-                    Layout.preferredHeight: 22
-                    Layout.preferredWidth: 22
-                    hoverEnabled: true
-                    image: ":/icons/icons/ui/room-directory.svg"
-                    visible: !collapsed
-
-                    onClicked: {
-                        var win = roomDirectoryComponent.createObject(timelineRoot);
-                        win.show();
-                        timelineRoot.destroyOnClose(win);
-                    }
-                }
-                ImageButton {
-                    Layout.fillWidth: true
-                    Layout.margins: Nheko.paddingMedium
-                    ToolTip.delay: Nheko.tooltipDelay
-                    ToolTip.text: qsTr("Search rooms (Ctrl+K)")
-                    ToolTip.visible: hovered
-                    Layout.preferredHeight: 22
-                    Layout.preferredWidth: 22
-                    hoverEnabled: true
-                    image: ":/icons/icons/ui/search.svg"
-                    ripple: false
-                    visible: !collapsed
-
-                    onClicked: {
-                        var component = Qt.createComponent("qrc:/resources/qml/QuickSwitcher.qml");
-                        if (component.status == Component.Ready) {
-                            var quickSwitch = component.createObject(timelineRoot);
-                            quickSwitch.open();
-                            destroyOnClosed(quickSwitch);
-                        } else {
-                            console.error("Failed to create component: " + component.errorString());
-                        }
-                    }
-                }
-                ImageButton {
-                    Layout.fillWidth: true
-                    Layout.margins: Nheko.paddingMedium
-                    ToolTip.delay: Nheko.tooltipDelay
-                    ToolTip.text: qsTr("User settings")
-                    ToolTip.visible: hovered
-                    Layout.preferredHeight: 22
-                    Layout.preferredWidth: 22
-                    hoverEnabled: true
-                    image: ":/icons/icons/ui/settings.svg"
-                    ripple: false
-                    visible: !collapsed
-
-                    onClicked: mainWindow.push(userSettingsPage)
-                }
-            }
-        }
-    }
-    header: ColumnLayout {
-        spacing: 0
-
         Pane {
             id: userInfoPanel
 
@@ -176,12 +84,11 @@ Page {
 
             Layout.alignment: Qt.AlignBottom
             Layout.fillWidth: true
-            Layout.minimumHeight: 40
-            //Layout.preferredHeight: userInfoGrid.implicitHeight + 2 * Nheko.paddingMedium
-            padding: Nheko.paddingMedium
+            horizontalPadding: collapsed ? Nheko.paddingMedium : roomPage.sideInset
+            verticalPadding: Nheko.paddingMedium * 1.5
 
             background: Rectangle {
-                color: palette.window
+                color: Nheko.theme.sidebar
             }
             contentItem: RowLayout {
                 id: userInfoGrid
@@ -193,6 +100,8 @@ Page {
                 Avatar {
                     id: headerAvatar
 
+                    color: roomPalette.alternateBase
+                    textColor: roomPalette.text
                     Layout.alignment: Qt.AlignVCenter
                     Layout.preferredHeight: fontMetrics.lineSpacing * 2
                     Layout.preferredWidth: fontMetrics.lineSpacing * 2
@@ -202,44 +111,36 @@ Page {
                     userid: userInfoGrid.profile ? userInfoGrid.profile.userid : ""
                 }
                 ColumnLayout {
-                    id: col
-
                     Layout.alignment: Qt.AlignLeft
                     Layout.fillWidth: true
-                    Layout.preferredWidth: parent.width - headerAvatar.width - logoutButton.width - Nheko.paddingMedium * 2
+                    Layout.minimumWidth: 0
                     spacing: 0
                     visible: !collapsed
 
-                    ElidedLabel {
-                        Layout.alignment: Qt.AlignBottom
-                        elideWidth: col.width
-                        font.pointSize: fontMetrics.font.pointSize * 1.1
+                    Label {
+                        Layout.fillWidth: true
+                        color: roomPalette.text
+                        elide: Text.ElideRight
                         font.weight: Font.DemiBold
-                        fullText: userInfoGrid.profile ? userInfoGrid.profile.displayName : ""
+                        text: userInfoGrid.profile ? userInfoGrid.profile.displayName : ""
+                        textFormat: Text.PlainText
                     }
-                    ElidedLabel {
-                        Layout.alignment: Qt.AlignTop
-                        color: palette.buttonText
-                        elideWidth: col.width
-                        font.pointSize: fontMetrics.font.pointSize * 0.9
-                        fullText: userInfoGrid.profile ? userInfoGrid.profile.userid : ""
+                    Label {
+                        Layout.fillWidth: true
+                        color: Nheko.theme.mutedText
+                        elide: Text.ElideRight
+                        font.pixelSize: Math.ceil(fontMetrics.lineSpacing * 0.62)
+                        text: userInfoGrid.profile ? userInfoGrid.profile.userid : ""
+                        textFormat: Text.PlainText
                     }
                 }
-                Item {
-                }
-                ImageButton {
-                    id: logoutButton
+                SidebarButton {
+                    id: accountMenuButton
 
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.preferredHeight: fontMetrics.lineSpacing * 2
-                    Layout.preferredWidth: fontMetrics.lineSpacing * 2
-                    ToolTip.delay: Nheko.tooltipDelay
-                    ToolTip.text: qsTr("Logout")
-                    ToolTip.visible: hovered
-                    image: ":/icons/icons/ui/power-off.svg"
+                    iconName: "options"
+                    text: qsTr("Account menu")
                     visible: !collapsed
-
-                    onClicked: Nheko.openLogoutDialog()
+                    onClicked: userInfoMenu.popup(accountMenuButton)
                 }
             }
 
@@ -271,6 +172,16 @@ Page {
                 MenuSeparator {
                 }
 
+                MenuItem {
+                    text: qsTr("User settings")
+                    onTriggered: mainWindow.push(userSettingsPage)
+                }
+                MenuItem {
+                    text: qsTr("Logout")
+                    onTriggered: Nheko.openLogoutDialog()
+                }
+                MenuSeparator {
+                }
                 ButtonGroup {
                     id: onlineStateGroup
                 }
@@ -303,49 +214,197 @@ Page {
                     onTriggered: if (checked) Settings.presence = Settings.Offline
                 }
             }
-            TapHandler {
-                acceptedButtons: Qt.LeftButton
-                gesturePolicy: TapHandler.ReleaseWithinBounds
-                margin: -Nheko.paddingSmall
+            Item {
+                parent: userInfoGrid.parent
+                anchors.fill: userInfoGrid
+                anchors.rightMargin: collapsed ? 0 : accountMenuButton.width + userInfoGrid.spacing
 
-                onLongPressed: userInfoMenu.popup(userInfoPanel)
-                onSingleTapped: userInfoPanel.openUserProfile()
-            }
-            TapHandler {
-                acceptedButtons: Qt.RightButton
-                gesturePolicy: TapHandler.ReleaseWithinBounds
-                margin: -Nheko.paddingSmall
+                TapHandler {
+                    acceptedButtons: Qt.LeftButton
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                    margin: -Nheko.paddingSmall
 
-                onSingleTapped: userInfoMenu.popup(userInfoPanel)
+                    onLongPressed: userInfoMenu.popup(userInfoPanel)
+                    onSingleTapped: userInfoPanel.openUserProfile()
+                }
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    gesturePolicy: TapHandler.ReleaseWithinBounds
+                    margin: -Nheko.paddingSmall
+
+                    onSingleTapped: userInfoMenu.popup(userInfoPanel)
+                }
             }
         }
-        Rectangle {
+    }
+
+    header: ColumnLayout {
+        spacing: 0
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.fillWidth: !collapsed
+            Layout.leftMargin: collapsed ? Nheko.paddingSmall : roomPage.sideInset
+            Layout.rightMargin: Layout.leftMargin
+            Layout.topMargin: collapsed ? Nheko.paddingMedium : roomPage.sideInset
+            Layout.bottomMargin: Nheko.paddingMedium
+            spacing: Nheko.paddingSmall
+
+            Label {
+                Layout.fillWidth: true
+                color: roomPalette.text
+                font.pixelSize: Math.ceil(fontMetrics.lineSpacing * 1.17)
+                font.weight: Font.DemiBold
+                elide: Text.ElideRight
+                text: qsTr("Rooms")
+                visible: !collapsed
+            }
+            SidebarButton {
+                iconName: "room-directory"
+                text: qsTr("Room directory")
+                visible: !collapsed
+
+                onClicked: {
+                    var win = roomDirectoryComponent.createObject(timelineRoot);
+                    win.show();
+                    timelineRoot.destroyOnClose(win);
+                }
+            }
+            SidebarButton {
+                id: startChatButton
+
+                Layout.alignment: Qt.AlignHCenter
+                accented: true
+                iconName: "add-square-button"
+                text: qsTr("Start a new chat")
+                onClicked: roomJoinCreateMenu.popup(startChatButton)
+            }
+        }
+        AbstractButton {
+            id: searchButton
+
             Layout.fillWidth: true
-            color: Nheko.theme.separator
-            Layout.preferredHeight: 2
+            Layout.preferredHeight: Math.max(32, fontMetrics.lineSpacing * 1.9)
+            Layout.leftMargin: collapsed ? Nheko.paddingSmall : roomPage.sideInset
+            Layout.rightMargin: Layout.leftMargin
+            Layout.bottomMargin: Nheko.paddingMedium
+            horizontalPadding: Nheko.paddingMedium
+            hoverEnabled: true
+            text: qsTr("Search rooms")
+            Accessible.name: text
+            ToolTip.text: qsTr("Search rooms (Ctrl+K)")
+            ToolTip.delay: Nheko.tooltipDelay
+            ToolTip.visible: hovered && collapsed
+
+            background: Rectangle {
+                color: searchButton.hovered ? Nheko.theme.selection : roomPalette.base
+                radius: 8
+                border.width: 1
+                border.color: searchButton.visualFocus ? roomPalette.highlight : Nheko.theme.separator
+            }
+            contentItem: RowLayout {
+                spacing: Nheko.paddingMedium
+
+                Image {
+                    Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                    Layout.preferredWidth: fontMetrics.lineSpacing * 0.9
+                    Layout.preferredHeight: Layout.preferredWidth
+                    sourceSize.width: width
+                    sourceSize.height: height
+                    source: "image://colorimage/:/icons/icons/ui/search.svg?" + Nheko.theme.mutedText
+                }
+                Label {
+                    Layout.fillWidth: true
+                    color: Nheko.theme.mutedText
+                    elide: Text.ElideRight
+                    text: searchButton.text
+                    visible: !collapsed
+                }
+                Label {
+                    color: Nheko.theme.mutedText
+                    font.pixelSize: Math.ceil(fontMetrics.lineSpacing * 0.55)
+                    text: Qt.platform.os === "osx" ? "⌘ K" : "Ctrl K"
+                    visible: !collapsed && searchButton.width > fontMetrics.averageCharacterWidth * 22
+                }
+            }
+
+            onClicked: timelineRoot.openQuickSwitcher()
+        }
+        Menu {
+            id: roomJoinCreateMenu
+
+            MenuItem {
+                text: qsTr("Join a room")
+
+                onTriggered: Nheko.openJoinRoomDialog()
+            }
+            MenuItem {
+                text: qsTr("Create a new room")
+
+                onTriggered: {
+                    var createRoom = createRoomComponent.createObject(timelineRoot);
+                    createRoom.show();
+                    timelineRoot.destroyOnClose(createRoom);
+                }
+            }
+            MenuItem {
+                text: qsTr("Start a direct chat")
+
+                onTriggered: {
+                    var createDirect = createDirectComponent.createObject(timelineRoot);
+                    createDirect.show();
+                    timelineRoot.destroyOnClose(createDirect);
+                }
+            }
+            MenuItem {
+                text: qsTr("Create a new community")
+
+                onTriggered: {
+                    var createRoom = createRoomComponent.createObject(timelineRoot, {
+                            "space": true
+                        });
+                    createRoom.show();
+                    timelineRoot.destroyOnClose(createRoom);
+                }
+            }
         }
         Rectangle {
             id: unverifiedStuffBubble
 
             Layout.fillWidth: true
-            color: Qt.lighter(Nheko.theme.orange, verifyButtonHovered.hovered ? 1.2 : 1)
-            implicitHeight: explanation.height + Nheko.paddingMedium * 2
+            Layout.leftMargin: collapsed ? Nheko.paddingSmall : roomPage.sideInset
+            Layout.rightMargin: Layout.leftMargin
+            Layout.bottomMargin: Nheko.paddingMedium
+            color: Qt.tint(Nheko.theme.sidebar, Qt.rgba(Nheko.theme.orange.r, Nheko.theme.orange.g, Nheko.theme.orange.b, verifyButtonHovered.hovered ? 0.28 : 0.16))
+            implicitHeight: unverifiedStuffBubbleContainer.implicitHeight + Nheko.paddingSmall * 2
+            radius: 8
             visible: SelfVerificationStatus.status != SelfVerificationStatus.AllVerified
+            ToolTip.delay: Nheko.tooltipDelay
+            ToolTip.text: explanation.text
+            ToolTip.visible: collapsed && verifyButtonHovered.hovered
 
             RowLayout {
                 id: unverifiedStuffBubbleContainer
 
-                height: explanation.height + Nheko.paddingMedium * 2
-                spacing: 0
-                width: parent.width
+                anchors.fill: parent
+                anchors.margins: Nheko.paddingSmall
+                spacing: Nheko.paddingSmall
 
+                Image {
+                    Layout.preferredHeight: fontMetrics.lineSpacing
+                    Layout.preferredWidth: Layout.preferredHeight
+                    sourceSize.height: height
+                    sourceSize.width: width
+                    source: "image://colorimage/:/icons/icons/ui/shield-filled-exclamation-mark.svg?" + roomPalette.text
+                }
                 Label {
                     id: explanation
 
                     Layout.fillWidth: true
-                    Layout.margins: Nheko.paddingMedium
-                    Layout.rightMargin: Nheko.paddingSmall
-                    color: palette.buttonText
+                    Layout.minimumWidth: 0
+                    color: roomPalette.text
+                    font.pixelSize: Math.ceil(fontMetrics.lineSpacing * 0.63)
+                    visible: !collapsed
                     text: {
                         switch (SelfVerificationStatus.status) {
                         case SelfVerificationStatus.NoMasterKey:
@@ -367,15 +426,16 @@ Page {
                 ImageButton {
                     id: closeUnverifiedBubble
 
+                    buttonTextColor: roomPalette.text
                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                    Layout.rightMargin: Nheko.paddingMedium
+                    Layout.rightMargin: collapsed ? 0 : Nheko.paddingSmall
                     ToolTip.delay: Nheko.tooltipDelay
                     ToolTip.text: qsTr("Close")
                     ToolTip.visible: closeUnverifiedBubble.hovered
-                    Layout.preferredHeight: fontMetrics.font.pixelSize
+                    Layout.preferredHeight: fontMetrics.lineSpacing * 0.72
                     hoverEnabled: true
                     image: ":/icons/icons/ui/dismiss.svg"
-                    Layout.preferredWidth: fontMetrics.font.pixelSize
+                    Layout.preferredWidth: Layout.preferredHeight
 
                     onClicked: unverifiedStuffBubble.visible = false
                 }
@@ -397,12 +457,6 @@ Page {
                         SelfVerificationStatus.statusChanged();
                 }
             }
-        }
-        Rectangle {
-            Layout.fillWidth: true
-            color: Nheko.theme.separator
-            Layout.preferredHeight: 1
-            visible: unverifiedStuffBubble.visible
         }
     }
 
@@ -439,6 +493,9 @@ Page {
         anchors.left: parent.left
         anchors.right: parent.right
         height: parent.height
+        clip: true
+        topMargin: Nheko.paddingSmall
+        bottomMargin: Nheko.paddingSmall
         model: Rooms
         boundsBehavior: Flickable.StopAtBounds
 
@@ -452,13 +509,11 @@ Page {
             id: roomItem
 
             required property string avatarUrl
-            property color backgroundColor: palette.window
-            property color bubbleBackground: palette.highlight
-            property color bubbleText: palette.highlightedText
+            readonly property color bubbleBackground: Nheko.theme.selection
+            readonly property color bubbleText: Nheko.theme.onSelection
             required property string directChatOtherUserId
             required property bool hasLoudNotification
             required property bool hasUnreadMessages
-            property color importantText: palette.text
             required property bool isDirect
             required property bool isInvite
             required property bool isSpace
@@ -468,54 +523,27 @@ Page {
             required property string roomName
             required property var tags
             required property string time
-            property color unimportantText: palette.buttonText
+            readonly property bool selected: Rooms.currentRoom?.roomId === roomId || Rooms.currentRoomPreview.roomid === roomId
+            readonly property color importantText: selected ? Nheko.theme.onSelection : roomPalette.text
+            readonly property color unimportantText: selected ? Nheko.theme.onSelection : Nheko.theme.mutedText
 
             ToolTip.delay: Nheko.tooltipDelay
             ToolTip.text: roomName
             ToolTip.visible: hovered && collapsed
-            height: avatarSize + 2 * Nheko.paddingMedium
-            state: "normal"
+            height: avatarSize + Nheko.paddingMedium * (collapsed ? 2 : 2.75)
             width: ListView.view.width - ((scrollbar.interactive && scrollbar.visible && scrollbar.parent) ? scrollbar.width : 0)
-
-            topInset: 0
-            bottomInset: 0
-            leftInset: 0
-            rightInset: 0
+            Accessible.name: roomName
+            topInset: 2
+            bottomInset: 2
+            leftInset: collapsed ? 2 : Nheko.paddingMedium
+            rightInset: leftInset
 
             background: Rectangle {
-                color: backgroundColor
+                color: roomItem.selected ? Nheko.theme.selection : (roomItem.hovered ? roomPalette.alternateBase : "transparent")
+                radius: 10
+                border.width: roomItem.visualFocus ? 1 : 0
+                border.color: roomPalette.highlight
             }
-            states: [
-                State {
-                    name: "highlight"
-                    when: roomItem.hovered && !((Rooms.currentRoom && roomId == Rooms.currentRoom.roomId) || Rooms.currentRoomPreview.roomid == roomId)
-
-                    PropertyChanges {
-                        roomItem {
-                            backgroundColor: palette.dark
-                            bubbleBackground: palette.highlight
-                            bubbleText: palette.highlightedText
-                            importantText: palette.brightText
-                            unimportantText: palette.brightText
-                        }
-                    }
-                },
-                State {
-                    name: "selected"
-                    when: (Rooms.currentRoom && roomId == Rooms.currentRoom.roomId) || Rooms.currentRoomPreview.roomid == roomId
-
-                    PropertyChanges {
-                        roomItem {
-                            backgroundColor: palette.highlight
-                            bubbleBackground: palette.highlightedText
-                            bubbleText: palette.highlight
-                            importantText: palette.highlightedText
-                            unimportantText: palette.highlightedText
-                        }
-                    }
-                }
-            ]
-
             onClicked: {
                 console.log("tapped " + roomId);
                 if (!Rooms.currentRoom || Rooms.currentRoom.roomId !== roomId)
@@ -526,10 +554,6 @@ Page {
             onPressAndHold: {
                 if (!isInvite)
                     roomContextMenu.show(roomItem, roomId, tags);
-            }
-
-            Ripple {
-                color: Qt.rgba(palette.dark.r, palette.dark.g, palette.dark.b, 0.5)
             }
 
             // NOTE(Nico): We want to prevent the touch areas from overlapping. For some reason we need to add 1px of padding for that...
@@ -545,19 +569,22 @@ Page {
                     gesturePolicy: TapHandler.ReleaseWithinBounds
 
                     onSingleTapped: {
-                        if (!TimelineManager.isInvite)
+                        if (!roomItem.isInvite)
                             roomContextMenu.show(roomItemTh.parent, roomId, tags);
                     }
                 }
             }
             RowLayout {
                 anchors.fill: parent
-                anchors.margins: Nheko.paddingMedium
-                spacing: Nheko.paddingMedium
+                anchors.leftMargin: collapsed ? Nheko.paddingMedium : roomPage.sideInset
+                anchors.rightMargin: anchors.leftMargin
+                spacing: Nheko.paddingMedium * 1.25
 
                 Avatar {
                     id: avatar
 
+                    color: roomPalette.alternateBase
+                    textColor: roomPalette.text
                     Layout.alignment: Qt.AlignVCenter
                     displayName: roomName
                     enabled: false
@@ -584,10 +611,9 @@ Page {
                     id: textContent
 
                     Layout.alignment: Qt.AlignLeft
-                    Layout.minimumWidth: 100
-                    Layout.preferredWidth: roomItem.width - avatar.width
-                    Layout.preferredHeight: avatar.height
-                    spacing: Nheko.paddingSmall
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    spacing: 3
                     visible: !collapsed
 
                     Item {
@@ -595,14 +621,18 @@ Page {
 
                         Layout.alignment: Qt.AlignTop
                         Layout.fillWidth: true
-                        Layout.preferredHeight: subtitleText.implicitHeight
+                        Layout.preferredHeight: titleText.implicitHeight
 
                         ElidedLabel {
                             id: titleText
 
                             anchors.left: parent.left
+                            anchors.right: timestamp.visible ? timestamp.left : (spaceNotificationBubble.visible ? spaceNotificationBubble.left : parent.right)
+                            anchors.rightMargin: timestamp.visible || spaceNotificationBubble.visible ? Nheko.paddingSmall : 0
+                            clip: true
                             color: roomItem.importantText
-                            elideWidth: parent.width - (timestamp.visible ? timestamp.implicitWidth : 0) - (spaceNotificationBubble.visible ? spaceNotificationBubble.implicitWidth : 0)
+                            elideWidth: Math.max(0, width)
+                            font.weight: roomItem.hasUnreadMessages || roomItem.selected ? Font.DemiBold : Font.Medium
                             fullText: TimelineManager.htmlEscape(roomName)
                             textFormat: Text.RichText
                         }
@@ -612,7 +642,7 @@ Page {
                             anchors.baseline: titleText.baseline
                             anchors.right: parent.right
                             color: roomItem.unimportantText
-                            font.pixelSize: fontMetrics.font.pixelSize * 0.9
+                            font.pixelSize: Math.ceil(fontMetrics.lineSpacing * 0.55)
                             text: time
                             visible: !isInvite && !isSpace
                         }
@@ -641,8 +671,8 @@ Page {
 
                             anchors.left: parent.left
                             color: roomItem.unimportantText
-                            elideWidth: subtextRow.width - (subtextNotificationBubble.visible ? subtextNotificationBubble.implicitWidth : 0)
-                            font.pixelSize: fontMetrics.font.pixelSize * 0.9
+                            elideWidth: Math.max(0, subtextRow.width - (subtextNotificationBubble.visible ? subtextNotificationBubble.implicitWidth + Nheko.paddingSmall : 0))
+                            font.pixelSize: Math.ceil(fontMetrics.lineSpacing * 0.65)
                             fullText: TimelineManager.htmlEscape(lastMessage)
                             textFormat: Text.RichText
                         }
@@ -663,10 +693,12 @@ Page {
             Rectangle {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                color: palette.highlight
-                height: parent.height - Nheko.paddingSmall * 2
+                anchors.leftMargin: collapsed ? 2 : Nheko.paddingSmall
+                color: roomPalette.highlight
+                height: width
+                radius: width / 2
                 visible: hasUnreadMessages
-                width: 3
+                width: 5
             }
         }
 

@@ -302,7 +302,7 @@ TimelineEvent {
             TimelineMetadata {
                 id: metadata
 
-                scaling: 1
+                scaling: 0.85
 
                 anchors.right: parent.right
                 y: section.visible && section.active ? section.y + section.height : 0
@@ -345,7 +345,6 @@ TimelineEvent {
 
             anchors {
                 top: gridContainer.bottom
-                topMargin: -4
             }
         },
         Rectangle {

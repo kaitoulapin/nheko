@@ -12,13 +12,50 @@ import im.nheko
 Page {
     id: communitySidebar
 
-    //leftPadding: Nheko.paddingSmall
-    //rightPadding: Nheko.paddingSmall
-    property int avatarSize: Math.ceil(fontMetrics.lineSpacing * 1.6)
+    property int avatarSize: Math.ceil(fontMetrics.lineSpacing * 1.5)
     property bool collapsed: false
 
     background: Rectangle {
-        color: Nheko.theme.sidebarBackground
+        color: Nheko.theme.navigation
+    }
+
+    header: Item {
+        implicitHeight: Math.max(66, communitySidebar.avatarSize * 2.5)
+
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: Nheko.paddingMedium * 1.5
+            anchors.rightMargin: anchors.leftMargin
+            spacing: Nheko.paddingMedium
+
+            Image {
+                Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                Layout.preferredWidth: Math.min(parent.width, communitySidebar.avatarSize * 1.35)
+                Layout.preferredHeight: Layout.preferredWidth
+                sourceSize.width: width * Screen.devicePixelRatio
+                sourceSize.height: height * Screen.devicePixelRatio
+                fillMode: Image.PreserveAspectFit
+                source: "qrc:/logos/nheko-128.png"
+                Accessible.name: "Nheko"
+            }
+            Label {
+                Layout.fillWidth: true
+                color: Nheko.theme.onNavigation
+                font.weight: Font.DemiBold
+                text: "Nheko"
+                visible: !communitySidebar.collapsed
+            }
+        }
+        Rectangle {
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.leftMargin: Nheko.paddingMedium * 1.5
+            anchors.right: parent.right
+            anchors.rightMargin: anchors.leftMargin
+            height: 1
+            color: Nheko.theme.onNavigation
+            opacity: 0.2
+        }
     }
 
     // HACK: https://bugreports.qt.io/browse/QTBUG-83972, qtwayland cannot auto hide menu
@@ -35,6 +72,9 @@ Page {
         anchors.left: parent.left
         anchors.right: parent.right
         height: parent.height
+        clip: true
+        topMargin: Nheko.paddingMedium
+        bottomMargin: Nheko.paddingMedium
         model: Communities.filtered()
         boundsBehavior: Flickable.StopAtBounds
 
@@ -46,58 +86,36 @@ Page {
         delegate: ItemDelegate {
             id: communityItem
 
-            property color backgroundColor: palette.window
-            property color bubbleBackground: palette.highlight
-            property color bubbleText: palette.highlightedText
-            property color importantText: palette.text
             required property var model
-            property color unimportantText: palette.buttonText
+            readonly property bool selected: Communities.currentTagId === model.id
 
             ToolTip.delay: Nheko.tooltipDelay
             ToolTip.text: model.tooltip
             ToolTip.visible: hovered && collapsed
-            height: avatarSize + 2 * Nheko.paddingMedium
-            state: "normal"
+            Accessible.name: model.displayName
+            height: communitySidebar.avatarSize + Nheko.paddingMedium * 2.5
             width: ListView.view.width - ((scrollbar.interactive && scrollbar.visible && scrollbar.parent) ? scrollbar.width : 0)
-
-            topInset: 0
-            bottomInset: 0
-            leftInset: 0
-            rightInset: 0
+            topInset: 2
+            bottomInset: 2
+            leftInset: Nheko.paddingMedium
+            rightInset: leftInset
 
             background: Rectangle {
-                color: communityItem.backgroundColor
+                color: communityItem.selected || communityItem.hovered ? Nheko.theme.navigationActive : "transparent"
+                radius: 10
+                opacity: !communityItem.selected && communityItem.hovered ? 0.65 : 1
+                border.width: communityItem.visualFocus ? 1 : 0
+                border.color: Nheko.theme.onNavigation
             }
-            states: [
-                State {
-                    name: "highlight"
-                    when: (communityItem.hovered || model.hidden) && !(Communities.currentTagId === model.id)
-
-                    PropertyChanges {
-                        communityItem {
-                            backgroundColor: palette.dark
-                            bubbleBackground: palette.highlight
-                            bubbleText: palette.highlightedText
-                            importantText: palette.brightText
-                            unimportantText: palette.brightText
-                        }
-                    }
-                },
-                State {
-                    name: "selected"
-                    when: Communities.currentTagId == model.id
-
-                    PropertyChanges {
-                        communityItem {
-                            backgroundColor: palette.highlight
-                            bubbleBackground: palette.highlightedText
-                            bubbleText: palette.highlight
-                            importantText: palette.highlightedText
-                            unimportantText: palette.highlightedText
-                        }
-                    }
-                }
-            ]
+            Rectangle {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                height: communitySidebar.avatarSize * 0.7
+                width: 3
+                radius: width / 2
+                color: Nheko.theme.onNavigation
+                visible: communityItem.selected
+            }
 
             onClicked: Communities.setCurrentTagId(model.id)
             onPressAndHold: communityContextMenu.show(communityItem, model.id, model.hidden, model.muted)
@@ -118,8 +136,8 @@ Page {
                 id: r
 
                 anchors.fill: parent
-                anchors.leftMargin: Nheko.paddingMedium + (communitySidebar.collapsed ? 0 : (fontMetrics.lineSpacing * model.depth))
-                anchors.margins: Nheko.paddingMedium
+                anchors.leftMargin: communitySidebar.collapsed ? 0 : Nheko.paddingMedium * 1.5 + fontMetrics.lineSpacing * model.depth
+                anchors.rightMargin: communitySidebar.collapsed ? 0 : Nheko.paddingMedium * 1.5
                 spacing: Nheko.paddingMedium
 
                 ImageButton {
@@ -130,6 +148,8 @@ Page {
                     ToolTip.text: model.collapsed ? qsTr("Expand") : qsTr("Collapse")
                     ToolTip.visible: hovered
                     hoverEnabled: true
+                    buttonTextColor: Nheko.theme.onNavigation
+                    highlightColor: Nheko.theme.onNavigation
                     image: model.collapsed ? ":/icons/icons/ui/collapsed.svg" : ":/icons/icons/ui/expanded.svg"
                     visible: !communitySidebar.collapsed && model.collapsible
 
@@ -142,13 +162,14 @@ Page {
                 Avatar {
                     id: avatar
 
-                    Layout.alignment: Qt.AlignVCenter
-                    color: communityItem.backgroundColor
+                    Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                    color: "transparent"
+                    opacity: model.hidden && !communityItem.selected ? 0.65 : 1
                     displayName: model.displayName
                     enabled: false
                     Layout.preferredHeight: avatarSize
                     roomid: model.id
-                    textColor: model.avatarUrl?.startsWith(":/") == true ? communityItem.unimportantText : communityItem.importantText
+                    textColor: Nheko.theme.onNavigation
                     url: {
                         if (model.avatarUrl?.startsWith("mxc://") == true)
                             return model.avatarUrl.replace("mxc://", "image://MxcImage/");
@@ -163,9 +184,9 @@ Page {
                         anchors.bottom: avatar.bottom
                         anchors.margins: -Nheko.paddingSmall
                         anchors.right: avatar.right
-                        bubbleBackgroundColor: communityItem.bubbleBackground
-                        bubbleTextColor: communityItem.bubbleText
-                        font.pixelSize: fontMetrics.font.pixelSize * 0.6
+                        bubbleBackgroundColor: Nheko.theme.onNavigation
+                        bubbleTextColor: Nheko.theme.navigation
+                        font.pixelSize: Math.ceil(fontMetrics.lineSpacing * 0.48)
                         hasLoudNotification: model.hasLoudNotification
                         mayBeVisible: communitySidebar.collapsed && !model.muted && Settings.spaceNotifications
                         notificationCount: model.unreadMessages
@@ -174,20 +195,19 @@ Page {
                 ElidedLabel {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.fillWidth: true
-                    color: communityItem.importantText
+                    color: Nheko.theme.onNavigation
+                    font.weight: communityItem.selected ? Font.DemiBold : Font.Normal
+                    opacity: model.hidden && !communityItem.selected ? 0.65 : 1
                     elideWidth: width
                     fullText: model.displayName
                     textFormat: Text.PlainText
                     visible: !communitySidebar.collapsed
                 }
-                Item {
-                    Layout.fillWidth: true
-                }
                 NotificationBubble {
                     Layout.alignment: Qt.AlignRight
                     Layout.leftMargin: Nheko.paddingSmall
-                    bubbleBackgroundColor: communityItem.bubbleBackground
-                    bubbleTextColor: communityItem.bubbleText
+                    bubbleBackgroundColor: Nheko.theme.onNavigation
+                    bubbleTextColor: Nheko.theme.navigation
                     hasLoudNotification: model.hasLoudNotification
                     mayBeVisible: !communitySidebar.collapsed && !model.muted && Settings.spaceNotifications
                     notificationCount: model.unreadMessages

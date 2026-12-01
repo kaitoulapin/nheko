@@ -168,8 +168,6 @@ TimelineEvent {
                 anchors.right: (wrapper.isStateEvent || !wrapper.isSender) ? undefined : parent.right
                 anchors.horizontalCenter: wrapper.isStateEvent ? parent.horizontalCenter : undefined
 
-                property color userColor: TimelineManager.userColor(wrapper.main?.userId ?? '', palette.base)
-
                 contentItem: Item {
                     id: contentPlacementContainer
 
@@ -288,10 +286,10 @@ TimelineEvent {
 
                 }
 
-                padding: wrapper.isStateEvent ? 0 : 4
+                padding: wrapper.isStateEvent ? 0 : Nheko.paddingMedium
                 background: Rectangle {
-                    color: !wrapper.isStateEvent ? Qt.tint(palette.base, Qt.hsla(messageBubble.userColor.hslHue, wrapper.hovered ? 0.8 : 0.5, messageBubble.userColor.hslLightness, 0.2)) : "transparent"
-                    radius: 4
+                    color: wrapper.isStateEvent ? "transparent" : (wrapper.isSender ? Qt.tint(palette.base, Qt.rgba(palette.highlight.r, palette.highlight.g, palette.highlight.b, 0.12)) : palette.alternateBase)
+                    radius: Nheko.paddingMedium + Nheko.paddingSmall
                     border.color: Nheko.theme.red
                     border.width: wrapper.notificationlevel == MtxEvent.Highlight ? 1 : 0
                 }
@@ -348,7 +346,6 @@ TimelineEvent {
                 //left: row.bubbleOnRight ? undefined : row.left
                 //right: row.bubbleOnRight ? row.right : undefined
                 top: gridContainer.bottom
-                topMargin: -4
             }
         },
         Rectangle {
