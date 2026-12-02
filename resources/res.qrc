@@ -1,81 +1,84 @@
 <RCC>
     <qresource prefix="/icons">
-        <file>icons/ui/add-square-button.svg</file>
-        <file>icons/ui/alert.svg</file>
-        <file>icons/ui/angle-arrow-left.svg</file>
-        <file>icons/ui/attach.svg</file>
-        <file>icons/ui/ban.svg</file>
-        <file>icons/ui/building-shop.svg</file>
-        <file>icons/ui/chat.svg</file>
-        <file>icons/ui/checkmark.svg</file>
-        <file>icons/ui/clock.svg</file>
-        <file>icons/ui/collapsed.svg</file>
-        <file>icons/ui/copy.svg</file>
-        <file>icons/ui/delete.svg</file>
-        <file>icons/ui/dismiss.svg</file>
-        <file>icons/ui/dismiss_edit.svg</file>
-        <file>icons/ui/double-checkmark.svg</file>
-        <file>icons/ui/download.svg</file>
-        <file>icons/ui/edit.svg</file>
-        <file>icons/ui/end-call.svg</file>
-        <file>icons/ui/expanded.svg</file>
-        <file>icons/ui/eye-hide.svg</file>
-        <file>icons/ui/eye-show.svg</file>
-        <file>icons/ui/go-to.svg</file>
-        <file>icons/ui/image-failed.svg</file>
-        <file>icons/ui/image.svg</file>
-        <file>icons/ui/lowprio.svg</file>
-        <file>icons/ui/microphone-mute.svg</file>
-        <file>icons/ui/microphone-unmute.svg</file>
-        <file>icons/ui/music.svg</file>
-        <file>icons/ui/thread.svg</file>
-        <file>icons/ui/new-thread.svg</file>
-        <file>icons/ui/dismiss_thread.svg</file>
-        <file>icons/ui/options.svg</file>
-        <file>icons/ui/pause-symbol.svg</file>
-        <file>icons/ui/people.svg</file>
-        <file>icons/ui/person.svg</file>
-        <file>icons/ui/picture-in-picture.svg</file>
-        <file>icons/ui/pin-off.svg</file>
-        <file>icons/ui/pin.svg</file>
-        <file>icons/ui/place-call.svg</file>
-        <file>icons/ui/play-sign.svg</file>
-        <file>icons/ui/power-off.svg</file>
-        <file>icons/ui/refresh.svg</file>
-        <file>icons/ui/reply.svg</file>
-        <file>icons/ui/ribbon.svg</file>
-        <file>icons/ui/ribbon_star.svg</file>
-        <file>icons/ui/room-directory.svg</file>
-        <file>icons/ui/round-remove-button.svg</file>
-        <file>icons/ui/screen-share.svg</file>
-        <file>icons/ui/search.svg</file>
-        <file>icons/ui/send.svg</file>
-        <file>icons/ui/settings.svg</file>
-        <file>icons/ui/smile.svg</file>
-        <file>icons/ui/smile-add.svg</file>
-        <file>icons/ui/speech-bubbles.svg</file>
-        <file>icons/ui/star.svg</file>
-        <file>icons/ui/sticky-note-solid.svg</file>
-        <file>icons/ui/tag.svg</file>
-        <file>icons/ui/user-friends-solid.svg</file>
-        <file>icons/ui/video-file.svg</file>
-        <file>icons/ui/video.svg</file>
-        <file>icons/ui/volume-off-indicator.svg</file>
-        <file>icons/ui/volume-up.svg</file>
-        <file>icons/ui/world.svg</file>
-        <file>icons/ui/zip.svg</file>
-        <file>icons/emoji-categories/activity.svg</file>
-        <file>icons/emoji-categories/flags.svg</file>
-        <file>icons/emoji-categories/foods.svg</file>
-        <file>icons/emoji-categories/nature.svg</file>
-        <file>icons/emoji-categories/objects.svg</file>
-        <file>icons/emoji-categories/people.svg</file>
-        <file>icons/emoji-categories/symbols.svg</file>
-        <file>icons/emoji-categories/travel.svg</file>
-        <file>icons/ui/shield-filled.svg</file>
-        <file>icons/ui/shield-filled-exclamation-mark.svg</file>
-        <file>icons/ui/shield-filled-checkmark.svg</file>
-        <file>icons/ui/shield-filled-cross.svg</file>
+        <file alias="icons/ui/add-square-button.svg">icons/lucide/plus.svg</file>
+        <file alias="icons/ui/alert.svg">icons/lucide/bell.svg</file>
+        <file alias="icons/ui/angle-arrow-left.svg">icons/lucide/chevron-left.svg</file>
+        <file alias="icons/ui/attach.svg">icons/lucide/paperclip.svg</file>
+        <file alias="icons/ui/ban.svg">icons/lucide/ban.svg</file>
+        <file alias="icons/ui/building-shop.svg">icons/lucide/store.svg</file>
+        <file alias="icons/ui/chat.svg">icons/lucide/message-circle.svg</file>
+        <file alias="icons/ui/checkmark.svg">icons/lucide/check.svg</file>
+        <file alias="icons/ui/clock.svg">icons/lucide/clock.svg</file>
+        <file alias="icons/ui/collapsed.svg">icons/lucide/chevron-right.svg</file>
+        <file alias="icons/ui/copy.svg">icons/lucide/copy.svg</file>
+        <file alias="icons/ui/delete.svg">icons/lucide/trash.svg</file>
+        <file alias="icons/ui/dismiss.svg">icons/lucide/x.svg</file>
+        <file alias="icons/ui/dismiss_edit.svg">icons/lucide/pencil-off.svg</file>
+        <file alias="icons/ui/double-checkmark.svg">icons/lucide/check-check.svg</file>
+        <file alias="icons/ui/download.svg">icons/lucide/download.svg</file>
+        <file alias="icons/ui/edit.svg">icons/lucide/pencil.svg</file>
+        <file alias="icons/ui/end-call.svg">icons/lucide/phone-off.svg</file>
+        <file alias="icons/ui/expanded.svg">icons/lucide/chevron-down.svg</file>
+        <file alias="icons/ui/eye-hide.svg">icons/lucide/eye-off.svg</file>
+        <file alias="icons/ui/eye-show.svg">icons/lucide/eye.svg</file>
+        <file alias="icons/ui/go-to.svg">icons/lucide/corner-up-right.svg</file>
+        <file alias="icons/ui/image-failed.svg">icons/lucide/image-off.svg</file>
+        <file alias="icons/ui/image.svg">icons/lucide/image.svg</file>
+        <file alias="icons/ui/lowprio.svg">icons/lucide/circle-arrow-down.svg</file>
+        <file alias="icons/ui/microphone-mute.svg">icons/lucide/mic-off.svg</file>
+        <file alias="icons/ui/microphone-unmute.svg">icons/lucide/mic.svg</file>
+        <file alias="icons/ui/music.svg">icons/lucide/eighth-notes.svg</file>
+        <file alias="icons/ui/thread.svg">icons/lucide/messages-square.svg</file>
+        <file alias="icons/ui/new-thread.svg">icons/lucide/message-square-plus.svg</file>
+        <file alias="icons/ui/dismiss_thread.svg">icons/lucide/message-square-x.svg</file>
+        <file alias="icons/ui/options.svg">icons/lucide/ellipsis-vertical.svg</file>
+        <file alias="icons/ui/pause-symbol.svg">icons/lucide/pause.svg</file>
+        <file alias="icons/ui/people.svg">icons/lucide/users-round.svg</file>
+        <file alias="icons/ui/person.svg">icons/lucide/user-round.svg</file>
+        <file alias="icons/ui/picture-in-picture.svg">icons/lucide/picture-in-picture-2.svg</file>
+        <file alias="icons/ui/pin-off.svg">icons/lucide/pin-off.svg</file>
+        <file alias="icons/ui/pin.svg">icons/lucide/pin.svg</file>
+        <file alias="icons/ui/place-call.svg">icons/lucide/phone.svg</file>
+        <file alias="icons/ui/play-sign.svg">icons/lucide/play.svg</file>
+        <file alias="icons/ui/power-off.svg">icons/lucide/power.svg</file>
+        <file alias="icons/ui/refresh.svg">icons/lucide/refresh-cw.svg</file>
+        <file alias="icons/ui/reply.svg">icons/lucide/reply.svg</file>
+        <file alias="icons/ui/ribbon.svg">icons/lucide/award.svg</file>
+        <file alias="icons/ui/ribbon_star.svg">icons/lucide/crown.svg</file>
+        <file alias="icons/ui/room-directory.svg">icons/lucide/library-big.svg</file>
+        <file alias="icons/ui/round-remove-button.svg">icons/lucide/circle-x.svg</file>
+        <file alias="icons/ui/screen-share.svg">icons/lucide/screen-share.svg</file>
+        <file alias="icons/ui/search.svg">icons/lucide/search.svg</file>
+        <file alias="icons/ui/send.svg">icons/lucide/send-horizontal.svg</file>
+        <file alias="icons/ui/settings.svg">icons/lucide/settings.svg</file>
+        <file alias="icons/ui/smile.svg">icons/lucide/face-slightly-smiling.svg</file>
+        <file alias="icons/ui/smile-add.svg">icons/lucide/face-slightly-smiling-plus.svg</file>
+        <file alias="icons/ui/speech-bubbles.svg">icons/lucide/messages-square.svg</file>
+        <file alias="icons/ui/star.svg">icons/lucide/star.svg</file>
+        <file alias="icons/ui/sticky-note-solid.svg">icons/lucide/sticker.svg</file>
+        <file alias="icons/ui/tag.svg">icons/lucide/tag.svg</file>
+        <file alias="icons/ui/user-friends-solid.svg">icons/lucide/contact-round.svg</file>
+        <file alias="icons/ui/video-file.svg">icons/lucide/file-video-camera.svg</file>
+        <file alias="icons/ui/video.svg">icons/lucide/video.svg</file>
+        <file alias="icons/ui/volume-off-indicator.svg">icons/lucide/volume-x.svg</file>
+        <file alias="icons/ui/volume-up.svg">icons/lucide/volume-2.svg</file>
+        <file alias="icons/ui/world.svg">icons/lucide/globe.svg</file>
+        <file alias="icons/ui/zip.svg">icons/lucide/file-archive.svg</file>
+        <file alias="icons/emoji-categories/activity.svg">icons/lucide/volleyball.svg</file>
+        <file alias="icons/emoji-categories/flags.svg">icons/lucide/flag.svg</file>
+        <file alias="icons/emoji-categories/foods.svg">icons/lucide/apple.svg</file>
+        <file alias="icons/emoji-categories/nature.svg">icons/lucide/leaf.svg</file>
+        <file alias="icons/emoji-categories/objects.svg">icons/lucide/lightbulb.svg</file>
+        <file alias="icons/emoji-categories/people.svg">icons/lucide/face-grinning.svg</file>
+        <file alias="icons/emoji-categories/symbols.svg">icons/lucide/heart.svg</file>
+        <file alias="icons/emoji-categories/travel.svg">icons/lucide/plane.svg</file>
+        <file alias="icons/ui/shield-filled.svg">icons/lucide/shield.svg</file>
+        <file alias="icons/ui/shield-filled-exclamation-mark.svg">icons/lucide/shield-exclamation-point.svg</file>
+        <file alias="icons/ui/shield-filled-checkmark.svg">icons/lucide/shield-check.svg</file>
+        <file alias="icons/ui/shield-filled-cross.svg">icons/lucide/shield-x.svg</file>
+    </qresource>
+    <qresource prefix="/licenses">
+        <file alias="lucide.txt">icons/lucide/LICENSE</file>
     </qresource>
     <qresource prefix="/logos">
         <file>nheko.png</file>

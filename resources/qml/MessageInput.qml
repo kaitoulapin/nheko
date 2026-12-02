@@ -529,8 +529,8 @@ Rectangle {
                     }
                     Image {
                         source: "image://colorimage/:/icons/icons/ui/send.svg?" + inputBar.palette.highlightedText
-                        sourceSize.width: 16
-                        sourceSize.height: 16
+                        sourceSize.width: 18
+                        sourceSize.height: 18
                     }
                 }
             }

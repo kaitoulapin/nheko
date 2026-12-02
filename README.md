@@ -500,7 +500,7 @@ Here are some screen shots to get a feel for the UI, but things will probably ch
 
 ### Third party
 
-- [Fluent Icons](https://github.com/microsoft/fluentui-system-icons)
+- Interface icons are from [Lucide 1.86.0](https://github.com/lucide-icons/lucide/tree/1.86.0). See the [Lucide and Feather licenses](resources/icons/lucide/LICENSE).
 
 [Matrix]:https://matrix.org
 [Element]:https://element.io
