@@ -1913,6 +1913,11 @@ Example: https://yourserver.example.com:8787</translation>
         <source>You don&apos;t have permission to send messages in this room</source>
         <translation>You don&apos;t have permission to send messages in this room</translation>
     </message>
+    <message>
+        <location line="+36"/>
+        <source>More actions</source>
+        <translation>More actions</translation>
+    </message>
 </context>
 <context>
     <name>MessageInputWarning</name>
@@ -2668,6 +2673,19 @@ Example: https://yourserver.example.com:8787</translation>
     </message>
 </context>
 <context>
+    <name>Reactions</name>
+    <message>
+        <location filename="../qml/Reactions.qml" line="+30"/>
+        <source>Custom reaction</source>
+        <translation>Custom reaction</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reaction count: %L1</source>
+        <translation>Reaction count: %L1</translation>
+    </message>
+</context>
+<context>
     <name>ReadReceipts</name>
     <message>
         <location filename="../qml/dialogs/ReadReceipts.qml" line="+39"/>
@@ -3083,6 +3101,22 @@ Example: https://yourserver.example.com:8787</translation>
         <location line="+13"/>
         <source>Create new tag...</source>
         <translation>Create new tag…</translation>
+    </message>
+    <message>
+        <location line="-563"/>
+        <source>Rooms</source>
+        <translation>Rooms</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <location filename="../qml/TimelineView.qml" line="+87"/>
+        <source>Search rooms</source>
+        <translation>Search rooms</translation>
+    </message>
+    <message>
+        <location line="-155"/>
+        <source>Account menu</source>
+        <translation>Account menu</translation>
     </message>
 </context>
 <context>
@@ -4372,7 +4406,7 @@ Reason: %4</translation>
 <context>
     <name>TimelineView</name>
     <message>
-        <location filename="../qml/TimelineView.qml" line="+51"/>
+        <location filename="../qml/TimelineView.qml" line="-36"/>
         <source>No room open</source>
         <translation>No room open</translation>
     </message>

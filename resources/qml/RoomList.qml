@@ -30,6 +30,8 @@ Page {
 
         required property string iconName
         property bool accented: false
+        readonly property bool activeSurface: hovered || down
+        readonly property color foreground: accented ? roomPalette.highlightedText : (activeSurface ? Nheko.theme.onSelection : Nheko.theme.mutedText)
 
         Layout.preferredHeight: Math.max(30, fontMetrics.lineSpacing * 1.65)
         Layout.preferredWidth: Layout.preferredHeight
@@ -40,10 +42,10 @@ Page {
         ToolTip.visible: hovered
 
         background: Rectangle {
-            color: actionButton.accented ? roomPalette.highlight : (actionButton.hovered ? Nheko.theme.selection : "transparent")
+            color: actionButton.accented ? roomPalette.highlight : (actionButton.activeSurface ? Nheko.theme.selection : "transparent")
             radius: 8
             border.width: actionButton.visualFocus ? 2 : 0
-            border.color: Nheko.theme.onSelection
+            border.color: actionButton.accented || actionButton.activeSurface ? actionButton.foreground : Nheko.theme.focusRing
         }
         contentItem: Item {
             Image {
@@ -52,7 +54,7 @@ Page {
                 height: width
                 sourceSize.width: width
                 sourceSize.height: height
-                source: "image://colorimage/:/icons/icons/ui/" + actionButton.iconName + ".svg?" + (actionButton.accented ? roomPalette.highlightedText : Nheko.theme.mutedText)
+                source: "image://colorimage/:/icons/icons/ui/" + actionButton.iconName + ".svg?" + actionButton.foreground
             }
         }
     }
@@ -283,6 +285,9 @@ Page {
         AbstractButton {
             id: searchButton
 
+            readonly property bool activeSurface: hovered || down
+            readonly property color foreground: activeSurface ? Nheko.theme.onSelection : Nheko.theme.mutedText
+
             Layout.fillWidth: true
             Layout.preferredHeight: Math.max(32, fontMetrics.lineSpacing * 1.9)
             Layout.leftMargin: collapsed ? Nheko.paddingSmall : roomPage.sideInset
@@ -297,10 +302,10 @@ Page {
             ToolTip.visible: hovered && collapsed
 
             background: Rectangle {
-                color: searchButton.hovered ? Nheko.theme.selection : roomPalette.base
+                color: searchButton.activeSurface ? Nheko.theme.selection : roomPalette.base
                 radius: 8
-                border.width: 1
-                border.color: searchButton.visualFocus ? roomPalette.highlight : Nheko.theme.separator
+                border.width: searchButton.visualFocus ? 2 : 1
+                border.color: searchButton.visualFocus ? (searchButton.activeSurface ? Nheko.theme.onSelection : Nheko.theme.focusRing) : Nheko.theme.separator
             }
             contentItem: RowLayout {
                 spacing: Nheko.paddingMedium
@@ -311,17 +316,17 @@ Page {
                     Layout.preferredHeight: Layout.preferredWidth
                     sourceSize.width: width
                     sourceSize.height: height
-                    source: "image://colorimage/:/icons/icons/ui/search.svg?" + Nheko.theme.mutedText
+                    source: "image://colorimage/:/icons/icons/ui/search.svg?" + searchButton.foreground
                 }
                 Label {
                     Layout.fillWidth: true
-                    color: Nheko.theme.mutedText
+                    color: searchButton.foreground
                     elide: Text.ElideRight
                     text: searchButton.text
                     visible: !collapsed
                 }
                 Label {
-                    color: Nheko.theme.mutedText
+                    color: searchButton.foreground
                     font.pixelSize: Math.ceil(fontMetrics.lineSpacing * 0.55)
                     text: Qt.platform.os === "osx" ? "⌘ K" : "Ctrl K"
                     visible: !collapsed && searchButton.width > fontMetrics.averageCharacterWidth * 22
@@ -533,16 +538,19 @@ Page {
             height: avatarSize + Nheko.paddingMedium * (collapsed ? 2 : 2.75)
             width: ListView.view.width - ((scrollbar.interactive && scrollbar.visible && scrollbar.parent) ? scrollbar.width : 0)
             Accessible.name: roomName
+            Accessible.selectable: true
+            Accessible.selected: roomItem.selected
+            hoverEnabled: true
             topInset: 2
             bottomInset: 2
             leftInset: collapsed ? 2 : Nheko.paddingMedium
             rightInset: leftInset
 
             background: Rectangle {
-                color: roomItem.selected ? Nheko.theme.selection : (roomItem.hovered ? roomPalette.alternateBase : "transparent")
+                color: roomItem.selected ? Nheko.theme.selection : (roomItem.hovered || roomItem.down ? roomPalette.alternateBase : "transparent")
                 radius: 10
-                border.width: roomItem.visualFocus ? 1 : 0
-                border.color: roomPalette.highlight
+                border.width: roomItem.visualFocus ? 2 : 0
+                border.color: roomItem.selected ? Nheko.theme.onSelection : Nheko.theme.focusRing
             }
             onClicked: {
                 console.log("tapped " + roomId);

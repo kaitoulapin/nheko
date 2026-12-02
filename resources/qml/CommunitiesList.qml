@@ -75,8 +75,28 @@ Page {
         clip: true
         topMargin: Nheko.paddingMedium
         bottomMargin: Nheko.paddingMedium
+        activeFocusOnTab: true
+        keyNavigationEnabled: true
         model: Communities.filtered()
         boundsBehavior: Flickable.StopAtBounds
+
+        Keys.onPressed: event => {
+            if (!currentItem)
+                return;
+            const plainKey = event.modifiers === Qt.NoModifier || event.modifiers === Qt.KeypadModifier;
+            if ((event.key === Qt.Key_Menu && event.modifiers === Qt.NoModifier)
+                    || (event.key === Qt.Key_F10 && event.modifiers === Qt.ShiftModifier)) {
+                currentItem.openActions(true);
+            } else if (plainKey && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)) {
+                currentItem.activate();
+            } else if (plainKey && currentItem.model.collapsible && (event.key === Qt.Key_Left || event.key === Qt.Key_Right)) {
+                const collapseKey = effectiveLayoutDirection === Qt.RightToLeft ? Qt.Key_Right : Qt.Key_Left;
+                currentItem.model.collapsed = event.key === collapseKey;
+            } else {
+                return;
+            }
+            event.accepted = true;
+        }
 
         ScrollBar.vertical: ScrollBar {
             id: scrollbar
@@ -86,13 +106,28 @@ Page {
         delegate: ItemDelegate {
             id: communityItem
 
+            required property int index
             required property var model
             readonly property bool selected: Communities.currentTagId === model.id
+            readonly property bool activeSurface: selected || hovered || down
+            readonly property color foreground: activeSurface ? Nheko.theme.onNavigationActive : Nheko.theme.onNavigation
+
+            function activate() {
+                communitiesList.currentIndex = index;
+                Communities.setCurrentTagId(model.id);
+            }
+            function openActions(atItem) {
+                communityContextMenu.show(communityItem, model.id, model.hidden, model.muted, atItem);
+            }
 
             ToolTip.delay: Nheko.tooltipDelay
             ToolTip.text: model.tooltip
             ToolTip.visible: hovered && collapsed
             Accessible.name: model.displayName
+            Accessible.selectable: true
+            Accessible.selected: communityItem.selected
+            activeFocusOnTab: false
+            hoverEnabled: true
             height: communitySidebar.avatarSize + Nheko.paddingMedium * 2.5
             width: ListView.view.width - ((scrollbar.interactive && scrollbar.visible && scrollbar.parent) ? scrollbar.width : 0)
             topInset: 2
@@ -101,11 +136,10 @@ Page {
             rightInset: leftInset
 
             background: Rectangle {
-                color: communityItem.selected || communityItem.hovered ? Nheko.theme.navigationActive : "transparent"
+                color: communityItem.activeSurface ? Nheko.theme.navigationActive : "transparent"
                 radius: 10
-                opacity: !communityItem.selected && communityItem.hovered ? 0.65 : 1
-                border.width: communityItem.visualFocus ? 1 : 0
-                border.color: Nheko.theme.onNavigation
+                border.width: communitiesList.activeFocus && communityItem.ListView.isCurrentItem ? 2 : 0
+                border.color: communityItem.foreground
             }
             Rectangle {
                 anchors.left: parent.left
@@ -117,19 +151,18 @@ Page {
                 visible: communityItem.selected
             }
 
-            onClicked: Communities.setCurrentTagId(model.id)
-            onPressAndHold: communityContextMenu.show(communityItem, model.id, model.hidden, model.muted)
+            onClicked: activate()
+            onPressAndHold: openActions(false)
 
             Item {
                 anchors.fill: parent
 
                 TapHandler {
-                    id: rth
                     acceptedButtons: Qt.RightButton
                     acceptedDevices: PointerDevice.Mouse | PointerDevice.Stylus | PointerDevice.TouchPad
                     gesturePolicy: TapHandler.ReleaseWithinBounds
 
-                    onSingleTapped: communityContextMenu.show(rth, model.id, model.hidden, model.muted)
+                    onSingleTapped: communityItem.openActions(false)
                 }
             }
             RowLayout {
@@ -148,8 +181,8 @@ Page {
                     ToolTip.text: model.collapsed ? qsTr("Expand") : qsTr("Collapse")
                     ToolTip.visible: hovered
                     hoverEnabled: true
-                    buttonTextColor: Nheko.theme.onNavigation
-                    highlightColor: Nheko.theme.onNavigation
+                    buttonTextColor: communityItem.foreground
+                    highlightColor: communityItem.foreground
                     image: model.collapsed ? ":/icons/icons/ui/collapsed.svg" : ":/icons/icons/ui/expanded.svg"
                     visible: !communitySidebar.collapsed && model.collapsible
 
@@ -164,12 +197,12 @@ Page {
 
                     Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
                     color: "transparent"
-                    opacity: model.hidden && !communityItem.selected ? 0.65 : 1
+                    opacity: model.hidden && !communityItem.activeSurface ? 0.65 : 1
                     displayName: model.displayName
                     enabled: false
                     Layout.preferredHeight: avatarSize
                     roomid: model.id
-                    textColor: Nheko.theme.onNavigation
+                    textColor: communityItem.foreground
                     url: {
                         if (model.avatarUrl?.startsWith("mxc://") == true)
                             return model.avatarUrl.replace("mxc://", "image://MxcImage/");
@@ -195,9 +228,9 @@ Page {
                 ElidedLabel {
                     Layout.alignment: Qt.AlignVCenter
                     Layout.fillWidth: true
-                    color: Nheko.theme.onNavigation
+                    color: communityItem.foreground
                     font.weight: communityItem.selected ? Font.DemiBold : Font.Normal
-                    opacity: model.hidden && !communityItem.selected ? 0.65 : 1
+                    opacity: model.hidden && !communityItem.activeSurface ? 0.65 : 1
                     elideWidth: width
                     fullText: model.displayName
                     textFormat: Text.PlainText
@@ -222,11 +255,14 @@ Page {
             property bool muted
             property string tagId
 
-            function show(parent, id_, hidden_, muted_) {
+            function show(parent, id_, hidden_, muted_, atItem) {
                 tagId = id_;
                 hidden = hidden_;
                 muted = muted_;
-                popup(parent);
+                if (atItem)
+                    popup(parent, (communitiesList.effectiveLayoutDirection === Qt.RightToLeft) ? parent.leftInset : parent.width - parent.rightInset, parent.height / 2);
+                else
+                    popup(parent);
             }
 
             Component.onCompleted: {

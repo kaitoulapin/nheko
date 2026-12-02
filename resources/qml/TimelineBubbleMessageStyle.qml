@@ -53,9 +53,10 @@ TimelineEvent {
     mainInset: (threadId ? (4 + Nheko.paddingSmall) : 0) + 4
     replyInset: mainInset + 4 + Nheko.paddingSmall
 
-    property int bubbleMargin: 40
+    // Give a narrow reply the spare space normally left beside a bubble.
+    readonly property int bubbleMargin: Math.min(40, Math.max(2 * messageBubble.padding, gridContainer.width - replyInset - chat.minimumBodyWidth))
 
-    maxWidth: chat.delegateMaxWidth - avatarMargin - bubbleMargin
+    maxWidth: Math.max(0, gridContainer.width - bubbleMargin)
 
     data: [
         Loader {

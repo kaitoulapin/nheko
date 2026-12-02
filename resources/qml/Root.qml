@@ -20,19 +20,8 @@ Pane {
         else if (obj.aboutToHide != undefined)
             obj.aboutToHide.connect(() => obj.destroy(1000));
     }
-    function destroyOnClosed(obj) {
-        obj.aboutToHide.connect(() => obj.destroy(1000));
-    }
-
     function openQuickSwitcher() {
-        var component = Qt.createComponent("qrc:/resources/qml/QuickSwitcher.qml");
-        if (component.status == Component.Ready) {
-            var quickSwitch = component.createObject(timelineRoot);
-            quickSwitch.open();
-            destroyOnClosed(quickSwitch);
-        } else {
-            console.error("Failed to create component: " + component.errorString());
-        }
+        quickSwitcherLoader.active = true;
     }
 
     //Timer {
@@ -111,6 +100,15 @@ Pane {
 
         ReadReceipts {
         }
+    }
+    Loader {
+        id: quickSwitcherLoader
+
+        active: false
+        sourceComponent: QuickSwitcher {
+            onClosed: quickSwitcherLoader.active = false
+        }
+        onLoaded: item.open()
     }
     Shortcut {
         sequence: StandardKey.Quit

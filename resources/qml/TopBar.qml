@@ -22,15 +22,16 @@ Pane {
     property bool searchHasFocus: searchField.focus && searchField.enabled
     property string searchString: ""
     property bool showBackButton: false
-    property bool filterNotifications: false
+    property alias filterNotifications: notificationAction.checked
     property int trustlevel: room ? room.trustlevel : Crypto.Unverified
 
     readonly property bool compact: width < 520
+    readonly property bool actionsInMenu: width < 320
 
     Layout.fillWidth: true
     topPadding: compact ? 10 : 16
     bottomPadding: topPadding
-    leftPadding: compact ? Nheko.paddingMedium : Nheko.paddingLarge + Nheko.paddingSmall
+    leftPadding: actionsInMenu ? Nheko.paddingSmall : (compact ? Nheko.paddingMedium : Nheko.paddingLarge + Nheko.paddingSmall)
     rightPadding: leftPadding
     z: 3
 
@@ -38,33 +39,74 @@ Pane {
         id: action
 
         required property string glyph
-        property bool selected: false
+        readonly property bool emphasized: checked || down || hovered
 
-        implicitWidth: 34
+        implicitWidth: topBar.actionsInMenu ? 30 : 34
         implicitHeight: 34
         focusPolicy: Qt.TabFocus
         hoverEnabled: true
         Accessible.name: text
+        Accessible.checkable: checkable
+        Accessible.checked: checked
         ToolTip.text: text
         ToolTip.delay: Nheko.tooltipDelay
         ToolTip.visible: hovered
 
         background: Rectangle {
             radius: 8
-            color: action.selected || action.down || action.hovered ? Nheko.theme.selection : "transparent"
-            border.width: action.visualFocus ? 1 : 0
-            border.color: palette.highlight
+            color: action.emphasized ? Nheko.theme.selection : "transparent"
+            border.width: action.visualFocus ? 2 : 0
+            border.color: action.emphasized ? Nheko.theme.onSelection : Nheko.theme.focusRing
         }
         contentItem: Item {
             Image {
                 anchors.centerIn: parent
                 sourceSize.width: 19
                 sourceSize.height: 19
-                source: "image://colorimage/" + action.glyph + "?" + (action.selected || action.hovered ? Nheko.theme.onSelection : Nheko.theme.mutedText)
+                source: "image://colorimage/" + action.glyph + "?" + (action.emphasized ? Nheko.theme.onSelection : Nheko.theme.mutedText)
             }
         }
         HoverHandler {
             cursorShape: Qt.PointingHandCursor
+        }
+    }
+
+    Action {
+        id: notificationAction
+
+        text: qsTr("Show only notifications")
+        checkable: true
+    }
+    Action {
+        id: pinAction
+
+        text: qsTr("Show or hide pinned messages")
+        checkable: true
+        checked: !Settings.hiddenPins.includes(topBar.roomId)
+
+        onTriggered: {
+            const pins = Settings.hiddenPins.slice();
+            const index = pins.indexOf(topBar.roomId);
+            if (index < 0)
+                pins.push(topBar.roomId);
+            else
+                pins.splice(index, 1);
+            Settings.hiddenPins = pins;
+        }
+    }
+    Action {
+        id: searchAction
+
+        text: qsTr("Search this room")
+        checkable: true
+
+        onCheckedChanged: {
+            if (searchAction.checked) {
+                searchField.forceActiveFocus();
+            } else {
+                searchField.clear();
+                topBar.searchString = "";
+            }
         }
     }
 
@@ -91,6 +133,7 @@ Pane {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 implicitHeight: identityRow.implicitHeight
+                clip: true
 
                 RowLayout {
                     id: identityRow
@@ -101,6 +144,7 @@ Pane {
                     Avatar {
                         displayName: room ? room.plainRoomName : topBar.roomName
                         enabled: false
+                        visible: topBar.width >= 240
                         implicitWidth: topBar.compact ? 34 : 44
                         implicitHeight: implicitWidth
                         roomid: topBar.roomId
@@ -135,7 +179,7 @@ Pane {
                                 elide: Text.ElideRight
                                 maximumLineCount: 1
                                 text: qsTr("In %1").arg(communityRow.space?.roomName ?? "")
-                                textFormat: Text.RichText
+                                textFormat: Text.StyledText
                             }
                         }
                         Label {
@@ -146,7 +190,7 @@ Pane {
                             font.pointSize: fontMetrics.font.pointSize * (topBar.compact ? 1.15 : 1.4)
                             maximumLineCount: 1
                             text: topBar.roomName
-                            textFormat: Text.RichText
+                            textFormat: Text.StyledText
                         }
                         Label {
                             id: roomTopicC
@@ -187,40 +231,29 @@ Pane {
                 }
             }
             HeaderButton {
-                text: qsTr("Show only notifications")
+                action: notificationAction
                 glyph: ":/icons/icons/ui/alert.svg"
-                selected: topBar.filterNotifications
                 visible: !topBar.compact
-
-                onClicked: topBar.filterNotifications = !topBar.filterNotifications
             }
             HeaderButton {
-                property bool pinsShown: !Settings.hiddenPins.includes(topBar.roomId)
-
-                text: qsTr("Show or hide pinned messages")
-                glyph: pinsShown ? ":/icons/icons/ui/pin.svg" : ":/icons/icons/ui/pin-off.svg"
-                selected: pinsShown
-                visible: !!room && room.pinnedMessages.length > 0
-
-                onClicked: {
-                    let pins = Settings.hiddenPins.slice();
-                    if (pinsShown)
-                        pins.push(topBar.roomId);
-                    else
-                        pins.splice(pins.indexOf(topBar.roomId), 1);
-                    Settings.hiddenPins = pins;
-                }
+                action: pinAction
+                glyph: checked ? ":/icons/icons/ui/pin.svg" : ":/icons/icons/ui/pin-off.svg"
+                visible: !topBar.actionsInMenu && !!room && room.pinnedMessages.length > 0
             }
             AbstractButton {
                 id: memberButton
 
+                readonly property bool emphasized: hovered || down
+
                 implicitHeight: 34
-                implicitWidth: members.implicitWidth + (topBar.compact ? 14 : 20)
+                implicitWidth: members.implicitWidth + (topBar.actionsInMenu ? 10 : (topBar.compact ? 14 : 20))
                 Accessible.name: qsTr("Members")
+                Accessible.description: ToolTip.text
+                visible: !topBar.actionsInMenu || topBar.isEncrypted
                 focusPolicy: Qt.TabFocus
                 hoverEnabled: true
                 ToolTip.delay: Nheko.tooltipDelay
-                ToolTip.visible: hovered
+                ToolTip.visible: hovered || visualFocus
                 ToolTip.text: {
                     if (!topBar.isEncrypted)
                         return qsTr("Show room members.");
@@ -236,8 +269,9 @@ Pane {
 
                 background: Rectangle {
                     radius: 8
-                    color: memberButton.hovered || memberButton.down ? Nheko.theme.selection : "transparent"
-                    border.color: memberButton.visualFocus ? palette.highlight : Nheko.theme.separator
+                    color: memberButton.emphasized ? Nheko.theme.selection : "transparent"
+                    border.width: memberButton.visualFocus ? 2 : 1
+                    border.color: memberButton.visualFocus ? (memberButton.emphasized ? Nheko.theme.onSelection : Nheko.theme.focusRing) : Nheko.theme.separator
                 }
                 contentItem: Item {
                     RowLayout {
@@ -255,13 +289,13 @@ Pane {
                             enabled: false
                             encrypted: topBar.isEncrypted
                             trust: topBar.trustlevel
-                            hovered: memberButton.hovered
+                            hovered: memberButton.emphasized
                             unencryptedColor: Nheko.theme.mutedText
                             unencryptedHoverColor: Nheko.theme.onSelection
                             unencryptedIcon: ":/icons/icons/ui/people.svg"
                         }
                         Label {
-                            color: Nheko.theme.mutedText
+                            color: memberButton.emphasized ? Nheko.theme.onSelection : Nheko.theme.mutedText
                             font.weight: Font.Medium
                             text: room ? room.roomMemberCount : ""
                             visible: !topBar.compact
@@ -275,24 +309,9 @@ Pane {
                 onClicked: TimelineManager.openRoomMembers(room)
             }
             HeaderButton {
-                id: searchButton
-
-                property bool searchActive: false
-
-                text: qsTr("Search this room")
+                action: searchAction
                 glyph: ":/icons/icons/ui/search.svg"
-                selected: searchActive
-                visible: !!room
-
-                onClicked: searchActive = !searchActive
-                onSearchActiveChanged: {
-                    if (searchActive) {
-                        searchField.forceActiveFocus();
-                    } else {
-                        searchField.clear();
-                        topBar.searchString = "";
-                    }
-                }
+                visible: !!room && !topBar.actionsInMenu
             }
             HeaderButton {
                 id: roomOptionsButton
@@ -313,13 +332,19 @@ Pane {
                     }
 
                     MenuItem {
-                        text: qsTr("Show only notifications")
-                        checkable: true
-                        checked: topBar.filterNotifications
+                        action: searchAction
+                        visible: topBar.actionsInMenu
+                        height: visible ? implicitHeight : 0
+                    }
+                    MenuItem {
+                        action: pinAction
+                        visible: topBar.actionsInMenu && !!room && room.pinnedMessages.length > 0
+                        height: visible ? implicitHeight : 0
+                    }
+                    MenuItem {
+                        action: notificationAction
                         visible: topBar.compact
                         height: visible ? implicitHeight : 0
-
-                        onTriggered: topBar.filterNotifications = !topBar.filterNotifications
                     }
                     MenuItem {
                         text: qsTr("Invite users")
@@ -429,7 +454,7 @@ Pane {
             enabled: visible
             hasClear: true
             placeholderText: qsTr("Enter search query")
-            visible: searchButton.searchActive
+            visible: searchAction.checked
 
             onAccepted: topBar.searchString = text
         }
@@ -437,7 +462,7 @@ Pane {
 
     onRoomIdChanged: {
         searchString = "";
-        searchButton.searchActive = false;
+        searchAction.checked = false;
         searchField.text = "";
         filterNotifications = false;
     }
@@ -453,6 +478,6 @@ Pane {
     Shortcut {
         sequences: [StandardKey.Find]
 
-        onActivated: searchButton.searchActive = !searchButton.searchActive
+        onActivated: searchAction.trigger()
     }
 }

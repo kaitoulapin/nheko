@@ -1901,6 +1901,11 @@ Example: https://yourserver.example.com:8787</source>
         <source>You don&apos;t have permission to send messages in this room</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location line="+36"/>
+        <source>More actions</source>
+        <translation>更多操作</translation>
+    </message>
 </context>
 <context>
     <name>MessageInputWarning</name>
@@ -2656,6 +2661,19 @@ Example: https://yourserver.example.com:8787</source>
     </message>
 </context>
 <context>
+    <name>Reactions</name>
+    <message>
+        <location filename="../qml/Reactions.qml" line="+30"/>
+        <source>Custom reaction</source>
+        <translation>自訂回應</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reaction count: %L1</source>
+        <translation>回應數：%L1</translation>
+    </message>
+</context>
+<context>
     <name>ReadReceipts</name>
     <message>
         <location filename="../qml/dialogs/ReadReceipts.qml" line="+39"/>
@@ -2905,21 +2923,6 @@ Example: https://yourserver.example.com:8787</source>
 <context>
     <name>RoomList</name>
     <message>
-        <location filename="../qml/RoomList.qml" line="250"/>
-        <source>Rooms</source>
-        <translation>聊天室</translation>
-    </message>
-    <message>
-        <location filename="../qml/RoomList.qml" line="284"/>
-        <source>Search rooms</source>
-        <translation>搜尋聊天室</translation>
-    </message>
-    <message>
-        <location filename="../qml/RoomList.qml" line="134"/>
-        <source>Account menu</source>
-        <translation>帳號選單</translation>
-    </message>
-    <message>
         <location filename="../qml/RoomList.qml" line="+49"/>
         <source>Start a new chat</source>
         <translation type="unfinished"></translation>
@@ -3086,6 +3089,22 @@ Example: https://yourserver.example.com:8787</source>
         <location line="+13"/>
         <source>Create new tag...</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-563"/>
+        <source>Rooms</source>
+        <translation>聊天室</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <location filename="../qml/TimelineView.qml" line="+87"/>
+        <source>Search rooms</source>
+        <translation>搜尋聊天室</translation>
+    </message>
+    <message>
+        <location line="-155"/>
+        <source>Account menu</source>
+        <translation>帳號選單</translation>
     </message>
 </context>
 <context>
@@ -4363,7 +4382,7 @@ Reason: %4</source>
 <context>
     <name>TimelineView</name>
     <message>
-        <location filename="../qml/TimelineView.qml" line="+51"/>
+        <location filename="../qml/TimelineView.qml" line="-36"/>
         <source>No room open</source>
         <translation type="unfinished"></translation>
     </message>

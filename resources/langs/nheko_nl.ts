@@ -1914,6 +1914,11 @@ Voorbeeld: https://jouwserver.example.com:8787</translation>
         <source>You don&apos;t have permission to send messages in this room</source>
         <translation>Je hebt geen toestemming om berichten te versturen in deze kamer</translation>
     </message>
+    <message>
+        <location line="+36"/>
+        <source>More actions</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MessageInputWarning</name>
@@ -2669,6 +2674,19 @@ Voorbeeld: https://jouwserver.example.com:8787</translation>
     </message>
 </context>
 <context>
+    <name>Reactions</name>
+    <message>
+        <location filename="../qml/Reactions.qml" line="+30"/>
+        <source>Custom reaction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reaction count: %L1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ReadReceipts</name>
     <message>
         <location filename="../qml/dialogs/ReadReceipts.qml" line="+39"/>
@@ -3084,6 +3102,22 @@ Voorbeeld: https://jouwserver.example.com:8787</translation>
         <location line="+13"/>
         <source>Create new tag...</source>
         <translation>Maak nieuwe markering…</translation>
+    </message>
+    <message>
+        <location line="-563"/>
+        <source>Rooms</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <location filename="../qml/TimelineView.qml" line="+87"/>
+        <source>Search rooms</source>
+        <translation>Doorzoek kamers</translation>
+    </message>
+    <message>
+        <location line="-155"/>
+        <source>Account menu</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4372,7 +4406,7 @@ Reden: %4</translation>
 <context>
     <name>TimelineView</name>
     <message>
-        <location filename="../qml/TimelineView.qml" line="+51"/>
+        <location filename="../qml/TimelineView.qml" line="-36"/>
         <source>No room open</source>
         <translation>Geen kamer open</translation>
     </message>

@@ -1915,6 +1915,11 @@ Ekzemplo: https://yourserver.example.com:8787</translation>
         <source>You don&apos;t have permission to send messages in this room</source>
         <translation>Vi ne rajtas sendi mesaĝojn en ĉi tiu ĉambro</translation>
     </message>
+    <message>
+        <location line="+36"/>
+        <source>More actions</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MessageInputWarning</name>
@@ -2670,6 +2675,19 @@ Ekzemplo: https://yourserver.example.com:8787</translation>
     </message>
 </context>
 <context>
+    <name>Reactions</name>
+    <message>
+        <location filename="../qml/Reactions.qml" line="+30"/>
+        <source>Custom reaction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reaction count: %L1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ReadReceipts</name>
     <message>
         <location filename="../qml/dialogs/ReadReceipts.qml" line="+39"/>
@@ -3087,6 +3105,22 @@ forigi la enhavon, se necese.</translation>
         <location line="+13"/>
         <source>Create new tag...</source>
         <translation>Krei novan etikedon…</translation>
+    </message>
+    <message>
+        <location line="-563"/>
+        <source>Rooms</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <location filename="../qml/TimelineView.qml" line="+87"/>
+        <source>Search rooms</source>
+        <translation>Serĉi ĉambrojn</translation>
+    </message>
+    <message>
+        <location line="-155"/>
+        <source>Account menu</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4378,7 +4412,7 @@ Kialo: %4</translation>
 <context>
     <name>TimelineView</name>
     <message>
-        <location filename="../qml/TimelineView.qml" line="+51"/>
+        <location filename="../qml/TimelineView.qml" line="-36"/>
         <source>No room open</source>
         <translation>Neniu ĉambro estas malfermita</translation>
     </message>

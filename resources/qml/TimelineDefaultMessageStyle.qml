@@ -13,7 +13,7 @@ TimelineEvent {
     width: chat.delegateMaxWidth
     // We return a larger size for any item but the most bottom one, if it isn't initialized yet, since otherwise Qt will create way too many items.
     // If we did that also for the first item, it would mess with the scroll location a bit, so we don't do it for that item.
-    height: Math.max((section.item?.height ?? 0) + ((gridContainer.implicitHeight < 1 && index != 0) ? 100 : gridContainer.implicitHeight) + reactionRow.implicitHeight + unreadRow.height, 10)
+    height: Math.max((section.item?.height ?? 0) + ((gridContainer.implicitHeight < 1 && index != 0) ? 100 : gridContainer.implicitHeight) + (metadataBelow ? metadata.height : 0) + reactionRow.implicitHeight + unreadRow.height, 10)
     anchors.horizontalCenter: ListView.view.contentItem.horizontalCenter
     //room: chatRoot.roommodel
 
@@ -53,7 +53,8 @@ TimelineEvent {
     mainInset: (threadId ? (4 + Nheko.paddingSmall) : 0)
     replyInset: mainInset + 4 + Nheko.paddingSmall
 
-    maxWidth: chat.delegateMaxWidth - avatarMargin - metadata.width
+    readonly property bool metadataBelow: metadata.visible && gridContainer.width - metadata.width - replyInset < chat.minimumBodyWidth
+    maxWidth: Math.max(0, gridContainer.width - (metadata.visible && !metadataBelow ? metadata.width : 0))
 
     data: [
         Loader {
@@ -155,7 +156,7 @@ TimelineEvent {
                             messageActions.model = wrapper;
                             messageActions.attached = wrapper;
                             messageActions.anchors.bottomMargin = -gridContainer.y
-                            messageActions.anchors.rightMargin = metadata.width
+                            messageActions.anchors.rightMargin = wrapper.metadataBelow ? 0 : metadata.width
                         }
                     }
                 }
@@ -305,7 +306,7 @@ TimelineEvent {
                 scaling: 0.85
 
                 anchors.right: parent.right
-                y: section.visible && section.active ? section.y + section.height : 0
+                y: gridContainer.y + (wrapper.metadataBelow ? gridContainer.height : 0)
 
                 visible: !wrapper.isStateEvent
 
@@ -344,7 +345,7 @@ TimelineEvent {
             x: wrapper.avatarMargin
 
             anchors {
-                top: gridContainer.bottom
+                top: wrapper.metadataBelow ? metadata.bottom : gridContainer.bottom
             }
         },
         Rectangle {

@@ -27,6 +27,10 @@ Flow {
             readonly property bool selected: modelData.selfReactedEvent !== ''
             readonly property color foreground: hovered ? palette.highlightedText : (selected ? Nheko.theme.onSelection : palette.text)
 
+            Accessible.name: modelData.key.startsWith("mxc://") ? qsTr("Custom reaction") : modelData.key
+            Accessible.description: qsTr("Reaction count: %L1").arg(modelData.count)
+            Accessible.checkable: true
+            Accessible.checked: selected
             ToolTip.delay: Nheko.tooltipDelay
             ToolTip.visible: hovered
             hoverEnabled: true
@@ -34,8 +38,8 @@ Flow {
             verticalPadding: 2
 
             background: Rectangle {
-                border.color: reaction.visualFocus || reaction.selected ? palette.highlight : Nheko.theme.separator
-                border.width: 1
+                border.color: reaction.visualFocus ? reaction.foreground : (reaction.selected ? palette.highlight : Nheko.theme.separator)
+                border.width: reaction.visualFocus ? 2 : 1
                 color: reaction.hovered ? palette.highlight : (reaction.selected ? Nheko.theme.selection : palette.window)
                 radius: reaction.height / 2
             }

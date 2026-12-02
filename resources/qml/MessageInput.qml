@@ -17,6 +17,9 @@ Rectangle {
     readonly property int horizontalMargin: width < 520 ? Nheko.paddingMedium : Nheko.paddingLarge + Nheko.paddingSmall
     readonly property int lowerMargin: width < 520 ? Nheko.paddingMedium : Nheko.paddingLarge
     readonly property string text: messageInput.text
+    readonly property bool actionsInMenu: row.width < fileButton.implicitWidth + emojiButton.implicitWidth
+                                         + stickerButton.implicitWidth + (CallManager.callsSupported ? callButton.implicitWidth : 0)
+                                         + sendButton.implicitWidth + 5 * row.columnSpacing
 
     Layout.fillWidth: true
     Layout.preferredHeight: (row.visible ? row.implicitHeight + 2 * Nheko.paddingMedium : permissionNote.implicitHeight) + Nheko.paddingMedium + lowerMargin
@@ -31,22 +34,23 @@ Rectangle {
         implicitHeight: 32
         focusPolicy: Qt.TabFocus
         hoverEnabled: true
-        Accessible.name: ToolTip.text
+        Accessible.name: text
+        ToolTip.text: text
         ToolTip.visible: hovered
         ToolTip.delay: Nheko.tooltipDelay
 
         background: Rectangle {
             radius: 7
             color: action.down || action.hovered ? Nheko.theme.selection : "transparent"
-            border.color: inputBar.palette.highlight
-            border.width: action.visualFocus ? 1 : 0
+            border.color: action.down || action.hovered ? Nheko.theme.onSelection : Nheko.theme.focusRing
+            border.width: action.visualFocus ? 2 : 0
         }
         contentItem: Item {
             Image {
                 anchors.centerIn: parent
                 sourceSize.width: 19
                 sourceSize.height: 19
-                source: "image://colorimage/" + action.image + "?" + (action.hovered ? Nheko.theme.onSelection : Nheko.theme.mutedText)
+                source: "image://colorimage/" + action.image + "?" + (action.down || action.hovered ? Nheko.theme.onSelection : Nheko.theme.mutedText)
             }
         }
         HoverHandler {
@@ -66,6 +70,65 @@ Rectangle {
         ScreenShare {
         }
     }
+    Action {
+        id: fileAction
+
+        text: qsTr("Send a file")
+        onTriggered: room.input.openFileSelection()
+    }
+    Action {
+        id: emojiAction
+
+        text: qsTr("Emoji")
+        onTriggered: {
+            if (emojiPopup.visible)
+                emojiPopup.close();
+            else
+                emojiPopup.show(inputBar.actionsInMenu ? moreButton : emojiButton, room.roomId, function (plaintext, markdown) {
+                    messageInput.insert(messageInput.cursorPosition, markdown);
+                    TimelineManager.focusMessageInput();
+                });
+        }
+    }
+    Action {
+        id: stickerAction
+
+        text: qsTr("Stickers")
+        onTriggered: {
+            if (stickerPopup.visible)
+                stickerPopup.close();
+            else
+                stickerPopup.show(inputBar.actionsInMenu ? moreButton : stickerButton, room.roomId, function (row) {
+                    room.input.sticker(row);
+                    TimelineManager.focusMessageInput();
+                });
+        }
+    }
+    StickerPicker {
+        id: emojiPopup
+
+        emoji: true
+    }
+    StickerPicker {
+        id: stickerPopup
+
+        emoji: false
+    }
+    Action {
+        id: callAction
+
+        text: CallManager.isOnCall ? qsTr("Hang up") : (CallManager.isOnCallOnOtherDevice ? qsTr("Already on a call") : qsTr("Place a call"))
+        enabled: !!room && !CallManager.haveCallInvite && (CallManager.isOnCall || !CallManager.isOnCallOnOtherDevice)
+        onTriggered: {
+            if (CallManager.isOnCall) {
+                CallManager.hangUp();
+            } else {
+                const dialog = placeCallDialog.createObject(timelineRoot);
+                dialog.open();
+                timelineRoot.destroyOnClose(dialog);
+            }
+        }
+    }
     Rectangle {
         id: frame
 
@@ -75,7 +138,7 @@ Rectangle {
         anchors.topMargin: Nheko.paddingMedium
         anchors.bottomMargin: inputBar.lowerMargin
         color: palette.base
-        border.color: messageInput.activeFocus ? Qt.tint(Nheko.theme.separator, Qt.rgba(palette.highlight.r, palette.highlight.g, palette.highlight.b, 0.24)) : Nheko.theme.separator
+        border.color: messageInput.activeFocus ? Nheko.theme.focusRing : Nheko.theme.separator
         radius: 14
         visible: row.visible
     }
@@ -406,85 +469,63 @@ Rectangle {
             }
         }
         ComposerButton {
+            id: fileButton
+
             Layout.column: 0
             Layout.row: 1
-            ToolTip.text: qsTr("Send a file")
+            action: fileAction
             image: ":/icons/icons/ui/attach.svg"
-
-            onClicked: room.input.openFileSelection()
-
-            Rectangle {
-                anchors.fill: parent
-                color: inputBar.color
-                radius: 6
-                visible: room && room.input.uploading
-
-                Spinner {
-                    anchors.centerIn: parent
-                    height: parent.height / 2
-                    running: parent.visible
-                }
-            }
+            visible: !inputBar.actionsInMenu
         }
         ComposerButton {
             id: emojiButton
 
             Layout.column: 1
             Layout.row: 1
-            ToolTip.text: qsTr("Emoji")
+            action: emojiAction
             image: ":/icons/icons/ui/smile.svg"
-
-            onClicked: emojiPopup.visible ? emojiPopup.close() : emojiPopup.show(emojiButton, room.roomId, function (plaintext, markdown) {
-                    messageInput.insert(messageInput.cursorPosition, markdown);
-                    TimelineManager.focusMessageInput();
-                })
-
-            StickerPicker {
-                id: emojiPopup
-
-                emoji: true
-            }
+            visible: !inputBar.actionsInMenu
         }
         ComposerButton {
             id: stickerButton
 
             Layout.column: 2
             Layout.row: 1
-            ToolTip.text: qsTr("Stickers")
+            action: stickerAction
             image: ":/icons/icons/ui/sticky-note-solid.svg"
-
-            onClicked: stickerPopup.visible ? stickerPopup.close() : stickerPopup.show(stickerButton, room.roomId, function (row) {
-                    room.input.sticker(row);
-                    TimelineManager.focusMessageInput();
-                })
-
-            StickerPicker {
-                id: stickerPopup
-
-                emoji: false
-            }
+            visible: !inputBar.actionsInMenu
         }
         ComposerButton {
+            id: callButton
+
             Layout.column: 3
             Layout.row: 1
-            ToolTip.text: CallManager.isOnCall ? qsTr("Hang up") : (CallManager.isOnCallOnOtherDevice ? qsTr("Already on a call") : qsTr("Place a call"))
+            action: callAction
             image: CallManager.isOnCall ? ":/icons/icons/ui/end-call.svg" : ":/icons/icons/ui/place-call.svg"
-            opacity: (CallManager.haveCallInvite || CallManager.isOnCallOnOtherDevice) ? 0.3 : 1
-            visible: CallManager.callsSupported
+            opacity: enabled ? 1 : 0.3
+            visible: !inputBar.actionsInMenu && CallManager.callsSupported
+        }
+        ComposerButton {
+            id: moreButton
 
-            onClicked: {
-                if (room) {
-                    if (CallManager.haveCallInvite) {
-                        return;
-                    } else if (CallManager.isOnCall) {
-                        CallManager.hangUp();
-                    } else if (CallManager.isOnCallOnOtherDevice) {
-                        return;
-                    } else {
-                        var dialog = placeCallDialog.createObject(timelineRoot);
-                        dialog.open();
-                        timelineRoot.destroyOnClose(dialog);
-                    }
+            Layout.column: 0
+            Layout.row: 1
+            text: qsTr("More actions")
+            image: ":/icons/icons/ui/options.svg"
+            visible: inputBar.actionsInMenu
+
+            onClicked: moreMenu.popup(moreButton)
+
+            Menu {
+                id: moreMenu
+
+                MenuItem { action: fileAction }
+                MenuItem { action: emojiAction }
+                MenuItem { action: stickerAction }
+                MenuItem {
+                    action: callAction
+                    visible: CallManager.callsSupported
+                    height: visible ? implicitHeight : 0
                 }
             }
         }
@@ -511,7 +552,7 @@ Rectangle {
             background: Rectangle {
                 radius: 8
                 color: sendButton.down ? Qt.darker(inputBar.palette.highlight, 1.06) : sendButton.hovered ? Qt.lighter(inputBar.palette.highlight, 1.08) : inputBar.palette.highlight
-                border.color: inputBar.palette.text
+                border.color: inputBar.palette.highlightedText
                 border.width: sendButton.visualFocus ? 2 : 0
             }
             contentItem: Item {
@@ -539,6 +580,25 @@ Rectangle {
             }
 
             onClicked: room.input.send()
+        }
+    }
+    Rectangle {
+        id: uploadIndicator
+
+        parent: inputBar.actionsInMenu ? moreButton : fileButton
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        // Keep the overflow icon exposed while its menu also hosts the other actions.
+        width: inputBar.actionsInMenu ? parent.width / 2 : parent.width
+        height: inputBar.actionsInMenu ? parent.height / 2 : parent.height
+        color: inputBar.color
+        radius: 6
+        visible: !!room && room.input.uploading
+
+        Spinner {
+            anchors.centerIn: parent
+            height: Math.min(parent.height / 2, parent.width * 0.4)
+            running: uploadIndicator.visible
         }
     }
     Label {

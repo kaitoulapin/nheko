@@ -97,7 +97,7 @@ Item {
             background: Rectangle {
                 color: findRoomButton.down ? Qt.darker(timelineView.palette.highlight, 1.06) : findRoomButton.hovered ? Qt.lighter(timelineView.palette.highlight, 1.08) : timelineView.palette.highlight
                 border.width: findRoomButton.visualFocus ? 2 : 0
-                border.color: timelineView.palette.text
+                border.color: timelineView.palette.highlightedText
                 radius: 8
             }
             HoverHandler {

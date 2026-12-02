@@ -49,7 +49,10 @@ Item {
     ListView {
         id: chat
 
-        property int delegateMaxWidth: ((Settings.timelineMaxWidth > 100 && Settings.timelineMaxWidth < chatRoot.availableWidth) ? Settings.timelineMaxWidth : chatRoot.availableWidth) - chatRoot.padding * 2 - (scrollbar.interactive ? scrollbar.width : 0)
+        // The preference caps the message column. Its surrounding gutters belong to the viewport.
+        readonly property int usableWidth: Math.max(0, Math.min(width, chatRoot.availableWidth) - 2 * chatRoot.padding)
+        readonly property int delegateMaxWidth: Settings.timelineMaxWidth > 100 ? Math.min(Settings.timelineMaxWidth, usableWidth) : usableWidth
+        readonly property int minimumBodyWidth: Math.ceil(6 * fontMetrics.averageCharacterWidth)
         readonly property alias filteringInProgress: filteredTimeline.filteringInProgress
 
         ScrollBar.vertical: scrollbar

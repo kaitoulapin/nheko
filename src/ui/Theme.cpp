@@ -70,13 +70,15 @@ Theme::paletteFromTheme(QStringView theme)
 
 Theme::Theme(QStringView theme)
 {
-    const auto p       = paletteFromTheme(theme);
-    const bool builtin = theme == u"light" || theme == u"dark";
-    separator_         = p.mid().color();
-    navigation_        = builtin ? iconCharcoal : p.window().color();
-    onNavigation_      = builtin ? QColor(Qt::white) : p.windowText().color();
-    navigationActive_  = builtin ? iconBlue.darker(180) : p.alternateBase().color();
-    mutedText_         = builtin ? p.placeholderText().color() : p.text().color();
+    const auto p        = paletteFromTheme(theme);
+    const bool builtin  = theme == u"light" || theme == u"dark";
+    separator_          = p.mid().color();
+    navigation_         = builtin ? iconCharcoal : p.window().color();
+    onNavigation_       = builtin ? QColor(Qt::white) : p.windowText().color();
+    navigationActive_   = builtin ? iconBlue.darker(180) : p.highlight().color();
+    onNavigationActive_ = builtin ? onNavigation_ : p.highlightedText().color();
+    mutedText_          = builtin ? p.placeholderText().color() : p.text().color();
+    focusRing_          = builtin ? p.link().color() : p.text().color();
     if (theme == u"light") {
         sidebar_         = p.window().color().darker(104);
         selection_       = iconLightBlue;
