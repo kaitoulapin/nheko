@@ -525,6 +525,7 @@ Rectangle {
                 MenuItem {
                     action: callAction
                     visible: CallManager.callsSupported
+                    enabled: visible && callAction.enabled
                     height: visible ? implicitHeight : 0
                 }
             }

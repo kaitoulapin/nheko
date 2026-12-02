@@ -334,16 +334,19 @@ Pane {
                     MenuItem {
                         action: searchAction
                         visible: topBar.actionsInMenu
+                        enabled: visible
                         height: visible ? implicitHeight : 0
                     }
                     MenuItem {
                         action: pinAction
                         visible: topBar.actionsInMenu && !!room && room.pinnedMessages.length > 0
+                        enabled: visible
                         height: visible ? implicitHeight : 0
                     }
                     MenuItem {
                         action: notificationAction
                         visible: topBar.compact
+                        enabled: visible
                         height: visible ? implicitHeight : 0
                     }
                     MenuItem {

@@ -19,10 +19,14 @@ Menu {
     property real highlightHue: palette.highlight.hslHue
     property real highlightSat: palette.highlight.hslSaturation
     property real highlightLight: palette.highlight.hslLightness
-    readonly property int stickerDim: emoji ? 48 : 128
-    readonly property int stickerDimPad: stickerDim + Nheko.paddingSmall
+    readonly property int preferredCellSize: emoji ? 48 : 128
+    // GridImagePackModel groups items into rows of seven emoji or three stickers.
     readonly property int stickersPerRow: emoji ? 7 : 3
     readonly property int sidebarAvatarSize: 24
+    readonly property int preferredWidth: sidebarAvatarSize + Nheko.paddingSmall + stickersPerRow * (preferredCellSize + Nheko.paddingSmall) + 20
+    readonly property int cellAreaWidth: Math.max(1, Math.floor(gridView.width - emojiScroll.implicitWidth))
+    readonly property int columnsShown: Math.max(1, Math.min(stickersPerRow, Math.round((cellAreaWidth + Nheko.paddingSmall) / (preferredCellSize + Nheko.paddingSmall))))
+    readonly property int stickerDim: Math.max(1, Math.min(preferredCellSize, Math.floor((cellAreaWidth + Nheko.paddingSmall) / columnsShown) - Nheko.paddingSmall))
 
     function show(showAt, roomid_, callback) {
         console.debug("Showing sticker picker");
@@ -39,12 +43,12 @@ Menu {
     modal: true
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    width: sidebarAvatarSize + Nheko.paddingSmall + stickersPerRow * stickerDimPad + 20
+    width: Math.min(preferredWidth, Math.max(1, (Overlay.overlay?.width ?? preferredWidth + 2 * margins) - 2 * margins))
 
     Rectangle {
         color: palette.window
         height: columnView.implicitHeight + Nheko.paddingSmall*2
-        width: sidebarAvatarSize + Nheko.paddingSmall + stickersPerRow * stickerDimPad + 20
+        width: stickerPopup.availableWidth
 
         GridLayout {
             id: columnView
@@ -61,7 +65,8 @@ Menu {
             TextField {
                 id: emojiSearch
 
-                Layout.preferredWidth: stickersPerRow * stickerDimPad + 20 - Nheko.paddingSmall
+                Layout.minimumWidth: 0
+                Layout.fillWidth: true
                 Layout.row: 0
                 Layout.column: 1
                 background: null
@@ -109,9 +114,12 @@ Menu {
                 model: roomid ? TimelineManager.completerFor(stickerPopup.emoji ? "emojigrid" : "stickergrid", roomid) : null
                 Layout.row: 1
                 Layout.column: 1
-                Layout.preferredHeight: cellHeight * (stickersPerRow + 0.5)
-                Layout.preferredWidth: stickersPerRow * stickerDimPad + 20 - Nheko.paddingSmall
-                property int cellHeight: stickerDimPad
+                Layout.preferredHeight: (preferredCellSize + Nheko.paddingSmall) * (stickersPerRow + 0.5)
+                Layout.maximumHeight: Math.max(1, (stickerPopup.Overlay.overlay?.height ?? Layout.preferredHeight + emojiSearch.implicitHeight + 24)
+                                                   - 2 * stickerPopup.margins - 2 * Nheko.paddingSmall - columnView.rowSpacing
+                                                   - Math.max(emojiSearch.implicitHeight, sidebarAvatarSize))
+                Layout.minimumWidth: 0
+                Layout.fillWidth: true
                 boundsBehavior: Flickable.StopAtBounds
                 clip: true
                 currentIndex: -1 // prevent sorting from stealing focus
@@ -138,9 +146,11 @@ Menu {
                 spacing: Nheko.paddingSmall
 
                 // Individual emoji
-                delegate: Row {
-                    required property var row;
+                // Wrap within each model row so section jumps still use the backend's row index.
+                delegate: Grid {
+                    required property var row
 
+                    columns: stickerPopup.columnsShown
                     spacing: Nheko.paddingSmall
 
                     Repeater {
@@ -184,7 +194,7 @@ Menu {
                                         horizontalAlignment: Text.AlignHCenter
                                         verticalAlignment: Text.AlignVCenter
                                         font.family: Settings.emojiFont != "" ? Settings.emojiFont : undefined
-                                        font.pixelSize: 36
+                                        font.pixelSize: Math.min(36, stickerDim)
                                         text: del.modelData.unicode.replace('\ufe0f', '')
                                     }
                                 }
