@@ -214,13 +214,19 @@ TimelineEvent {
                             AbstractButton {
                                 id: replyUserButton
 
+                                width: Math.min(implicitWidth, Math.max(0, wrapper.maxWidth - wrapper.replyInset))
+                                hoverEnabled: true
+                                ToolTip.delay: Nheko.tooltipDelay
+                                ToolTip.visible: hovered && userName_.truncated
+                                ToolTip.text: "<span>" + userName_.text + "</span>"
+
                                 contentItem: Label {
                                     id: userName_
                                     text: wrapper.reply?.userName ?? 'missing name'
                                     color: replyRow.userColor
-                                    textFormat: Text.RichText
-                                    width: wrapper.maxWidth
-                                    //elideWidth: wrapper.maxWidth
+                                    textFormat: Text.StyledText
+                                    maximumLineCount: 1
+                                    elide: Text.ElideRight
                                 }
                                 onClicked: wrapper.room.openUserProfile(wrapper.reply?.userId)
                             }
