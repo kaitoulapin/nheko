@@ -49,9 +49,9 @@ Page {
         }
         contentItem: Item {
             Image {
-                anchors.centerIn: parent
-                width: Math.round(fontMetrics.lineSpacing * 1.05)
-                height: width
+                anchors.fill: parent
+                anchors.margins: Math.max(0, Math.round((Math.min(parent.width, parent.height) - fontMetrics.lineSpacing * 1.05) / 2))
+                fillMode: Image.PreserveAspectFit
                 sourceSize.width: width
                 sourceSize.height: height
                 source: "image://colorimage/:/icons/icons/ui/" + actionButton.iconName + ".svg?" + actionButton.foreground
