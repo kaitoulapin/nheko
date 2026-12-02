@@ -510,7 +510,7 @@ Rectangle {
 
             background: Rectangle {
                 radius: 8
-                color: sendButton.down ? Qt.darker(inputBar.palette.highlight, 1.16) : sendButton.hovered ? Qt.lighter(inputBar.palette.highlight, 1.08) : inputBar.palette.highlight
+                color: sendButton.down ? Qt.darker(inputBar.palette.highlight, 1.06) : sendButton.hovered ? Qt.lighter(inputBar.palette.highlight, 1.08) : inputBar.palette.highlight
                 border.color: inputBar.palette.text
                 border.width: sendButton.visualFocus ? 2 : 0
             }

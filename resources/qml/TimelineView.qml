@@ -95,7 +95,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             background: Rectangle {
-                color: findRoomButton.down ? Qt.darker(timelineView.palette.highlight, 1.16) : findRoomButton.hovered ? Qt.lighter(timelineView.palette.highlight, 1.08) : timelineView.palette.highlight
+                color: findRoomButton.down ? Qt.darker(timelineView.palette.highlight, 1.06) : findRoomButton.hovered ? Qt.lighter(timelineView.palette.highlight, 1.08) : timelineView.palette.highlight
                 border.width: findRoomButton.visualFocus ? 2 : 0
                 border.color: timelineView.palette.text
                 radius: 8
